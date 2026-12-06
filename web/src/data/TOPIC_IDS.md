@@ -465,3 +465,79 @@ At the end, ids that don't exist anywhere are reported by the QA script and must
 - async-tests — Async Tests (anyio marker vs pytest-asyncio)
 - test-coverage — Test Coverage (pytest-cov)
 - test-environments — Test Environments (settings override, .env.test)
+
+## m18 — part 2 (18.5–18.8, 18.11: architecture, model types, advanced, MLOps, exercises)
+- ml-deployment-architecture — The Complete ML Deployment Architecture
+- ml-arch-frontend-client — Stage 1 — The Frontend (Who Asks for Predictions)
+- ml-arch-fastapi-layer — Stage 2 — The FastAPI Layer (Routing an ML Request)
+- ml-arch-request-validation — Stage 3 — Request Validation (The Gatekeeper)
+- ml-arch-preprocessing — Stage 4 — The Preprocessing Pipeline at Inference Time
+- ml-arch-trained-model — Stage 5 — The Trained Model Artifact in Memory
+- ml-arch-prediction — Stage 6 — Making the Prediction (predict vs predict_proba)
+- ml-arch-postprocessing — Stage 7 — Postprocessing: From Numbers to Business Answers
+- ml-arch-json-response — Stage 8 — The JSON Response (and the numpy Trap)
+- ml-arch-complete-implementation — Complete Runnable Implementation: Churn Prediction API
+- serving-sklearn-regressors-classifiers — Serving scikit-learn Regressors and Classifiers (Linear, Logistic, Decision Tree)
+- serving-tree-ensembles — Serving Tree Ensembles: Random Forest, Gradient Boosting, XGBoost and LightGBM
+- serving-knn-svm — Serving KNN and SVM Models (Scaling Matters, KNN Memory)
+- serving-kmeans-clustering — Serving K-Means: A Cluster Assignment Endpoint
+- serving-voting-stacking-ensembles — Serving Ensemble Models (VotingClassifier and StackingClassifier)
+- neural-networks-for-serving — Neural Networks (ANN) Explained for API Builders
+- deep-learning-architectures — CNN, RNN, LSTM and Transformers — Intuition and Serving Inputs
+- serving-pytorch-models — Serving PyTorch Models with FastAPI (eval, inference_mode, device, batching)
+- serving-keras-tensorflow-models — Serving TensorFlow / Keras Models
+- nlp-text-classification-api — Text Classification APIs: Spam Detection and Sentiment (TF-IDF + Logistic Regression)
+- ner-api — Named Entity Recognition (NER) APIs
+- text-embeddings-semantic-search — Text Embeddings, Embedding Generation and Semantic Search
+- serving-huggingface-transformers — Serving Hugging Face Transformer Models (Sentiment Analysis Example)
+- cv-image-classification-upload — Image Upload and Preprocessing for Image Classification
+- opencv-integration — OpenCV Integration: Decoding and Preprocessing Images in FastAPI
+- cv-detection-segmentation — Object Detection and Image Segmentation APIs: Output Formats
+- yolo-model-serving — Serving YOLO Object Detection Models (Ultralytics)
+- llm-api-integration — Calling LLM APIs from FastAPI (OpenAI-Compatible Chat Completions)
+- local-llm-serving — Running LLMs Locally: Ollama and Hugging Face Models (RTX 3050, 6 GB)
+- prompt-engineering-api — Prompt Processing: Templates, System Prompts and Prompt Injection
+- chatbot-conversation-history — Chatbot Backends and Conversation History
+- streaming-ai-responses — Streaming AI Responses with Server-Sent Events (SSE)
+- token-usage-tracking — Token Usage Tracking, Cost Estimation and Budgets
+- vector-databases — Vector Databases: Chroma, Qdrant, pgvector and FAISS
+- rag-architecture — RAG Architecture: Retrieval-Augmented Generation with FastAPI
+- cpu-bound-inference — CPU-Bound Inference: Why async def Does Not Make Your Model Faster
+- csv-batch-inference — CSV Uploads for Batch Inference (pandas)
+- excel-upload-inference — Excel (.xlsx) Uploads and Downloads for Predictions (openpyxl)
+- ml-multiple-image-uploads — Image Uploads for Prediction: Multiple Files in One Request
+- large-dataset-processing — Large Dataset Processing: Chunked Reading and Streaming CSV Responses
+- background-inference-tasks — Background Tasks After a Prediction (Logging, Alerts, Webhooks)
+- long-running-predictions — Long-Running Predictions: Job IDs and Polling
+- websocket-predictions — WebSockets for Real-Time Predictions
+- redis-prediction-caching — Caching Predictions in Redis (Hash of Features as the Key)
+- celery-ml-task-queues — Task Queues and Celery for ML Workloads
+- model-selection-endpoints — Multiple Model Endpoints and Model Selection (Path or Query Parameter)
+- model-ensembles-api — Model Ensembles at the API Level
+- prediction-history-database — Prediction History: Storing Predictions in a Database (SQLAlchemy)
+- ml-api-key-auth — Authentication for ML APIs (API Key Header)
+- ml-rate-limiting-usage — Rate Limiting and Usage Tracking for ML APIs
+- mlops-overview — MLOps Overview: What Happens After model.fit()
+- ml-model-lifecycle — The Model Lifecycle: Stages, Owners and Hand-offs
+- mlflow-model-registry — Experiment Tracking and the Model Registry with MLflow
+- model-artifact-management — Model Artifact Management: Versioned Folders, Metadata and Checksums
+- training-inference-pipelines — Training Pipelines vs Inference Pipelines
+- ml-data-validation — Data Validation Pipelines: Pydantic, pandera and Great Expectations
+- prediction-logging — Prediction Logging: Structured JSON Logs with Request IDs
+- model-performance-monitoring — Model Performance Monitoring with Delayed Ground Truth
+- data-drift — Data Drift Detection: PSI and the Kolmogorov–Smirnov Test
+- concept-drift-retraining — Concept Drift and Model Retraining Strategies
+- ab-testing-canary-rollback — A/B Testing, Canary Deployments and Rollback for Models
+- prometheus-grafana-monitoring — Observability: Prometheus Metrics and Grafana Dashboards for ML APIs
+- docker-ml-api — Docker for ML APIs: CPU (slim) vs CUDA Base Images
+- gpu-inference-scaling — Scalability, GPU Inference and Cloud Deployment for ML APIs
+- ml-cicd — CI/CD for ML APIs: Tests, Quality Gates and Automated Deployment
+- ex-ml-load-joblib — Exercise 1: Load a Saved Model and Make a Prediction
+- ex-ml-pydantic-schema — Exercise 2: A Pydantic Input Schema for Model Features
+- ex-ml-prediction-endpoint — Exercise 3: Build a /predict Endpoint
+- ex-ml-multiple-rows — Exercise 4: Predict Multiple Rows in One Request
+- ex-ml-probabilities — Exercise 5: Return Prediction Probabilities
+- ex-ml-lifespan — Exercise 6: Load the Model with a Lifespan Handler
+- ex-ml-upload-image — Exercise 7: Upload an Image for Prediction
+- ex-ml-connect-frontend — Exercise 8: Connect a Frontend Form to the ML API
+- ex-ml-pytest — Exercise 9: Test the ML API with pytest

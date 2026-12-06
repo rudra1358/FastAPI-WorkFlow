@@ -1837,7 +1837,7 @@ def entities(doc: Document, request: Request):
     difficulty: 'intermediate',
     estimatedMinutes: 35,
     prerequisites: ['file-uploads', 'loading-models-lifespan', 'deep-learning-architectures'],
-    related: ['opencv-integration', 'multiple-image-uploads', 'cv-detection-segmentation', 'serving-pytorch-models'],
+    related: ['opencv-integration', 'ml-multiple-image-uploads', 'cv-detection-segmentation', 'serving-pytorch-models'],
     keywords: ['UploadFile', 'Pillow', 'PIL', 'image classification', 'resize', 'grayscale', 'normalize', 'torchvision', 'MobileNet'],
     learningObjectives: [
       'Receive images with `UploadFile` and validate content type, size and integrity',
@@ -3100,7 +3100,7 @@ if __name__ == "__main__":
           { lines: '34-39', text: 'Provider lines look like `data: {...}`; `data: [DONE]` ends the stream.' },
           { lines: '40-42', text: 'Each chunk carries a small `delta` with new text; forward it as our own SSE event.' },
           { lines: '43-44', text: 'Stop if the browser disconnected — no more tokens generated or paid for.' },
-          { lines: '48-60', text: 'Test with a MockTransport that returns a fake provider stream.' },
+          { lines: '48-59', text: 'Test with a MockTransport that returns a fake provider stream.' },
         ],
         output: `event: token
 data: {"token": "Hel"}

@@ -10,10 +10,10 @@ The whole course is laid out as one connected map. You can click any concept to 
 
 | | |
 |---|---|
-| **18 modules** | From "what is a backend?" up to architecture, plus a full *FastAPI for ML & AI* module |
+| **18 modules, 468 topics** | From "what is a backend?" up to architecture, plus a full *FastAPI for ML & AI* module (125 topics). 655 code examples in total |
 | **Workflow map** | Zoomable dependency graph of every topic, with search, filters and prerequisite highlighting |
 | **Code playground** | Real Python (Pyodide/WebAssembly) in the browser. It can start a FastAPI app and send it HTTP requests |
-| **Projects** | Backend projects (CRUD → auth → e-commerce → production) and ML serving projects, all tested |
+| **15 projects** | 4 backend projects (CRUD → auth → e-commerce → production), 10 ML serving projects and a 26-step notebook-to-API workshop, each with its own passing test suite |
 | **Progress** | Saved in `localStorage`, with continue-where-you-stopped, export/import and reset |
 
 ## Repository layout

@@ -173,7 +173,7 @@ finally:
         lineByLine: [
           { lines: '8-21', text: 'For one endpoint: warm up, then send 4 predictions concurrently plus a ping 50 ms later; measure total time and ping latency.' },
           { lines: '24-30', text: 'Measure one prediction alone, then test each endpoint style.' },
-          { lines: '33-43', text: 'Start a real Uvicorn server in a subprocess (TestClient would not show real concurrency), wait until it answers, run, then stop it.' },
+          { lines: '33-42', text: 'Start a real Uvicorn server in a subprocess (TestClient would not show real concurrency), wait until it answers, run, then stop it.' },
         ],
         run: 'python experiment.py',
         output: `one prediction alone: 0.34s
@@ -1828,7 +1828,7 @@ def predict_ensemble(c: Customer, request: Request,
     difficulty: 'intermediate',
     estimatedMinutes: 30,
     prerequisites: ['sqlalchemy-models', 'database-dependency', 'ml-prediction-endpoint'],
-    related: ['prediction-logging', 'model-performance-monitoring', 'model-retraining', 'alembic-migrations'],
+    related: ['prediction-logging', 'model-performance-monitoring', 'concept-drift-retraining', 'alembic-migrations'],
     keywords: ['prediction history', 'SQLAlchemy', 'database', 'JSON column', 'ground truth', 'feedback', 'from_attributes'],
     learningObjectives: [
       'Design a predictions table (features, output, model version, time, ground truth)',
