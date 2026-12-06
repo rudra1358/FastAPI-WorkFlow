@@ -246,7 +246,7 @@ print(loaded.predict(row), loaded.predict_proba(row).round(3))
     related: ['endpoint', 'serialization'],
   },
   {
-    id: 'embeddings', label: 'Embedding model', icon: 'Binary', layer: 'serve', col: 2, row: 1, usedBy: ['nlp', 'rag'],
+    id: 'embeddings', label: 'Embedding model', icon: 'Binary', layer: 'serve', col: 1, row: 1, usedBy: ['nlp', 'rag'],
     what: 'A model that converts text into a vector of numbers so that similar meanings get similar vectors.',
     why: 'Enables semantic search: “cancel my plan” matches “how do I end my subscription”.',
     how: 'Used at ingestion time (embed every chunk) and at query time (embed the question) — always with the **same** model.',
@@ -261,7 +261,7 @@ print(vectors.shape)   # (1, 384)`, note: 'Not executed here — shown for refer
     related: ['vector-db', 'inference'],
   },
   {
-    id: 'vector-db', label: 'Vector database', icon: 'Boxes', layer: 'serve', col: 3, row: 1, usedBy: ['rag'],
+    id: 'vector-db', label: 'Vector database', icon: 'Boxes', layer: 'serve', col: 2, row: 1, usedBy: ['rag'],
     what: 'A database optimised for finding the stored vectors most similar to a query vector (Chroma, Qdrant, pgvector, FAISS).',
     why: 'Retrieving the right chunks is what lets the LLM answer from *your* documents instead of guessing.',
     how: 'Store (vector, chunk text, metadata) at ingestion; at query time return the top-k nearest vectors by cosine similarity.',
@@ -279,7 +279,7 @@ def top_k(query_vec, chunk_vecs, k=3):
     related: ['embeddings', 'llm-provider'],
   },
   {
-    id: 'llm-provider', label: 'LLM provider', icon: 'Bot', layer: 'serve', col: 4, row: 1, usedBy: ['llm', 'rag'],
+    id: 'llm-provider', label: 'LLM provider', icon: 'Bot', layer: 'serve', col: 3, row: 1, usedBy: ['llm', 'rag'],
     what: 'A hosted or local large language model reached over an API (OpenAI-compatible endpoints from OpenRouter, Groq, OpenAI, or a local Ollama server).',
     why: 'Training an LLM is out of reach for most teams; you **call** one and focus on prompts, data and product.',
     how: 'FastAPI sends the conversation (system + user messages, plus retrieved context for RAG) and streams tokens back to the client.',
