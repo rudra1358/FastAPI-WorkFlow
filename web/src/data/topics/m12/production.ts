@@ -99,7 +99,7 @@ def boom():
           { lines: '17-21', text: 'Registered on Starlette\'s HTTPException so automatic 404/405 use the envelope too. `exc.headers` is preserved (e.g. WWW-Authenticate).' },
           { lines: '24-27', text: 'Validation errors become `details` entries with a dotted field path.' },
           { lines: '30-32', text: 'Crashes: generic message, no internals (add logging in real code — see the logging topic).' },
-          { lines: '43-45', text: 'A crash whose message ("database exploded") must NOT reach the client.' },
+          { lines: '42-44', text: 'A crash whose message ("database exploded") must NOT reach the client.' },
         ],
         executionSteps: [
           'Each request either succeeds or raises.',

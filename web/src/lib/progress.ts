@@ -145,7 +145,20 @@ export function projectProgress(p: ProgressState, projectId: string) {
  * Recommended next topics: first topics (in curriculum order) that are not completed
  * and whose prerequisites are all completed. In-progress topics come first.
  */
+// Progress snapshots are immutable, so results can be cached per snapshot.
+const recCache = new WeakMap<ProgressState, Map<number, Topic[]>>();
+
 export function recommendedTopics(p: ProgressState, limit = 3): Topic[] {
+  let byLimit = recCache.get(p);
+  if (!byLimit) recCache.set(p, (byLimit = new Map()));
+  const hit = byLimit.get(limit);
+  if (hit) return hit;
+  const res = computeRecommended(p, limit);
+  byLimit.set(limit, res);
+  return res;
+}
+
+function computeRecommended(p: ProgressState, limit: number): Topic[] {
   const inProgress = topics.filter((t) => p.topics[t.id] === 'in-progress');
   const ready = topics.filter((t) => !p.topics[t.id] && missingPrereqs(p, t).length === 0);
   const out: Topic[] = [];

@@ -359,3 +359,64 @@ At the end, ids that don't exist anywhere are reported by the QA script and must
 - database-scaling — Database Scaling
 - api-gateway — API Gateways
 - system-design-fundamentals — System Design Fundamentals: a URL Shortener
+
+## m13 — Asynchronous Programming
+- sync-vs-async — Synchronous vs Asynchronous Programming
+- blocking-vs-non-blocking — Blocking vs Non-Blocking Operations
+- async-keyword — The async Keyword
+- await-keyword — The await Keyword
+- coroutines — Coroutines (and Tasks)
+- event-loop-in-fastapi — Event Loops (and the One Inside FastAPI)
+- concurrency — Concurrency
+- parallelism-and-gil — Parallelism, the GIL and Multiprocessing
+- thread-pools — Thread Pools (How FastAPI Runs def Endpoints)
+- async-endpoints — Async Endpoints
+- def-vs-async-def — When to Use async def and When to Use Normal def
+- async-database-queries — Async Database Queries (Brief)
+- async-http-requests — Async HTTP Requests with httpx.AsyncClient
+- common-async-mistakes — Common Async Mistakes (Measured!)
+- async-performance — Performance Considerations: When Async Helps and When It Doesn't
+
+## m08 — Dependency Injection
+- dependency-injection — What Is Dependency Injection?
+- why-dependency-injection — Why Dependency Injection?
+- depends — Depends()
+- creating-dependencies — Creating Dependencies
+- sharing-dependencies-annotated — Sharing Dependencies with Annotated Aliases
+- sub-dependencies — Sub-dependencies
+- dependency-hierarchies — Dependency Hierarchies (Trees)
+- dependency-caching — Dependency Caching (use_cache)
+- class-based-dependencies — Class-based Dependencies
+- dependencies-with-yield — Dependencies with yield
+- database-session-dependency — Database Session Dependencies
+- auth-dependency-basics — Authentication Dependencies (basics)
+- router-level-dependencies — Router-level Dependencies
+- global-dependencies — Global Dependencies
+- dependency-overrides — Dependency Overrides
+- testing-dependencies — Testing Dependencies
+
+## m10 — Authentication and Authorization
+- authn-vs-authz — Authentication vs Authorization
+- what-is-identity — What Is Identity?
+- why-not-plain-passwords — Why Passwords Must Never Be Stored Directly
+- password-hashing — Password Hashing with pwdlib
+- argon2-bcrypt — Argon2 vs bcrypt (and Upgrading Old Hashes)
+- oauth2-overview — OAuth2 in Plain English
+- oauth2-password-bearer — OAuth2PasswordBearer and OAuth2PasswordRequestForm
+- jwt — JWT: JSON Web Tokens
+- access-tokens — Access Tokens
+- token-expiration — Token Expiration
+- token-verification — Token Verification
+- refresh-tokens — Refresh Tokens
+- registration-endpoint — The Registration Endpoint
+- login-endpoint — The Login Endpoint
+- current-user-dependency — The get_current_user Dependency
+- protected-routes — Protected Routes (and Ownership Checks)
+- complete-auth-example — Complete Auth System: Register → Login → /users/me → Admin
+- role-based-access-control — Role-Based Access Control (RBAC)
+- oauth2-scopes-permissions — Permissions with OAuth2 Scopes
+- admin-authentication — Admin Authentication and Admin-Only Routes
+- api-keys — API Keys (APIKeyHeader)
+- security-best-practices — Auth Security Best Practices
+- cors-for-auth — CORS for Authenticated Frontends (Brief)
+- csrf-protection — CSRF: When Cookies Carry Your Auth

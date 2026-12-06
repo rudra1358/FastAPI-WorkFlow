@@ -113,3 +113,10 @@ def test_dynamic_schema_supports_categories_and_optional_fields():
     schema = Model.model_json_schema()
     assert schema["properties"]["purpose"]["enum"] == ["car", "home"]
     assert schema["additionalProperties"] is False
+
+
+def test_schema_endpoint_publishes_the_dynamic_input_schema(client, client_headers):
+    schema = client.get("/models/iris-classifier/versions/1/schema", headers=client_headers).json()
+    assert schema["title"] == "IrisClassifierV1Input"
+    assert schema["required"] == ["sepal_length", "sepal_width", "petal_length", "petal_width"]
+    assert schema["properties"]["petal_width"]["maximum"] == 10

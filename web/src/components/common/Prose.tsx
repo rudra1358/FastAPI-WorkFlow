@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { Info } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { CodeBlock } from '../code/CodeBlock';
 import type { CodeLanguage } from '../../types/content';
 
@@ -208,11 +209,16 @@ export function inline(s: string): ReactNode[] {
     else if (m[3]) {
       const lm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/)!;
       const external = /^https?:/.test(lm[2]);
-      out.push(
-        <a key={k++} href={lm[2]} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
-          {lm[1]}
-        </a>,
-      );
+      // Internal links: "/topics/cors", "#/topic/cors" or "topic:cors" all navigate inside the app.
+      const internal = lm[2].match(/^(?:#?\/topics?\/|topic:)([\w-]+)$/);
+      if (internal) out.push(<Link key={k++} to={`/topics/${internal[1]}`}>{lm[1]}</Link>);
+      else if (lm[2].startsWith('/')) out.push(<Link key={k++} to={lm[2]}>{lm[1]}</Link>);
+      else
+        out.push(
+          <a key={k++} href={lm[2]} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+            {lm[1]}
+          </a>,
+        );
     } else if (m[4]) out.push(<em key={k++}>{tok.slice(1, -1)}</em>);
     last = m.index + tok.length;
   }

@@ -451,7 +451,7 @@ print(client.delete("/items/1?role=admin").json())`,
     explanation: [
       {
         heading: 'Exception rules (modern FastAPI)',
-        body: '- If you catch an exception in a yield dependency, **re-raise it** (`raise`). If you swallow it, FastAPI has no response to send: the client gets a 500, and FastAPI raises `FastAPIError: Response not awaited…` pointing you to this mistake (verified with 0.165).\n- An `HTTPException` raised in the endpoint is still turned into its normal response (e.g. 400) after your except/finally ran.\n- Raising an `HTTPException` **after `yield`** with the default scope cannot change the response — it was already sent (we got 200). With `scope="function"` it can (we got 409), because the response is not sent yet.\n- History: before FastAPI 0.106 teardown code ran after the response and could not see endpoint exceptions in the same way; later versions changed the order and added `scope`. Old blog posts may describe outdated behaviour — trust the version you run.',
+        body: '- If you catch an exception in a yield dependency, **re-raise it** (`raise`). If you swallow it, FastAPI has no response to send: the client gets a 500, and FastAPI raises `FastAPIError: Response not awaited…` pointing you to this mistake (verified with 0.165).\n- An `HTTPException` raised in the endpoint is still turned into its normal response (e.g. 400) after your except/finally ran.\n- Raising an `HTTPException` **after `yield`** with the default scope cannot change the response — it was already sent (we got 200). With `scope="function"` it can (we got 409), because the response is not sent yet.\n- History: the timing and exception semantics of yield teardown changed several times across FastAPI releases (notably 0.106), and `scope` was added later. Old blog posts may describe outdated behaviour — trust the version you run.',
       },
       {
         heading: 'Commit / rollback pattern',
@@ -659,6 +659,6 @@ print(r.status_code, r.text)`,
       { question: 'What must an except block in a yield dependency end with?', options: ['return', 'pass', 'raise', 'yield'], answer: 2, explanation: 'Re-raise so FastAPI can build the proper response.' },
       { question: 'Two yield dependencies A then B: in what order do teardowns run?', options: ['A then B', 'B then A', 'Random', 'Only B'], answer: 1, explanation: 'Reverse order, like nested context managers.' },
     ],
-    legacyNote: 'Older FastAPI versions (before 0.106) ran yield teardown after the response with different exception semantics, and there was no `scope` parameter. Tutorials from 2021–2023 may say "you cannot catch HTTPException in a yield dependency" — that is outdated.',
+    legacyNote: 'The behaviour of yield teardown (when it runs, what exceptions it can see or raise) changed across FastAPI versions, and older versions had no `scope` parameter. If a 2021–2023 tutorial disagrees with what you see, check the FastAPI version — the outputs on this page come from FastAPI 0.165.',
   },
 ];

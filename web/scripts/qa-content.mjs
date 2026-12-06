@@ -52,7 +52,10 @@ try {
     const v = t.visual;
     if (v?.type === 'custom' && CUSTOM_VISUAL_IDS && !CUSTOM_VISUAL_IDS.includes(v.component)) err(`topic ${t.id}: unknown custom visual "${v.component}"`);
     const blob = JSON.stringify(t);
-    if (/\b(TODO|TBD|lorem ipsum|coming soon)\b/i.test(blob)) warn(`topic ${t.id}: placeholder text`);
+    for (const m of blob.matchAll(/\]\((?:#?\/topics?\/|topic:)([\w-]+)\)/g)) if (!ids.has(m[1])) err(`topic ${t.id}: link to unknown topic "${m[1]}"`);
+    const exIds = (t.examples ?? []).map((e) => e.id);
+    if (new Set(exIds).size !== exIds.length) err(`topic ${t.id}: duplicate example ids`);
+    if (/\b(TODO|TBD|FIXME)\b|lorem ipsum|coming soon/.test(blob)) warn(`topic ${t.id}: placeholder text`);
   }
   // Prerequisite cycles
   const state = new Map();

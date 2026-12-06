@@ -254,10 +254,10 @@ if __name__ == "__main__":
          }))`,
         lineByLine: [
           { lines: '6-13', text: 'Register CORSMiddleware with two allowed origins, two methods, two headers, credentials and a 10-minute preflight cache.' },
-          { lines: '27-32', text: 'Helper that prints the status, the CORS headers and the body.' },
-          { lines: '34-37', text: 'Simple GETs: like a browser, we only add an `Origin` header.' },
-          { lines: '38-43', text: 'A preflight: `OPTIONS` + `Access-Control-Request-Method` (+ the headers the real request will use).' },
-          { lines: '44-48', text: 'A preflight from an origin that is not on the list.' },
+          { lines: '26-31', text: 'Helper that prints the status, the CORS headers and the body.' },
+          { lines: '33-36', text: 'Simple GETs: like a browser, we only add an `Origin` header.' },
+          { lines: '37-42', text: 'A preflight: `OPTIONS` + `Access-Control-Request-Method` (+ the headers the real request will use).' },
+          { lines: '43-47', text: 'A preflight from an origin that is not on the list.' },
         ],
         executionSteps: [
           'Case 1: origin allowed → endpoint runs; middleware echoes the origin in `access-control-allow-origin`.',

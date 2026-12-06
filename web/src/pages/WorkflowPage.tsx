@@ -56,6 +56,8 @@ function Workflow() {
 
   const selTopic = params.get('topic');
   const selModule = params.get('module');
+  // Opened via a ?topic= / ?module= link: centre that node instead of fitting the start of the map.
+  const initialDeepLink = useRef(!!(params.get('topic') || params.get('module')));
   const selectedNodeId = selTopic ? `topic:${selTopic}` : selModule ? `module:${selModule}` : null;
 
   /* ---------------- layout ---------------- */
@@ -177,7 +179,7 @@ function Workflow() {
       const n = nodeByIdRef.current.get(nodeId);
       if (n) {
         pendingFocus.current = null;
-        requestAnimationFrame(() => centerOn(n));
+        setTimeout(() => centerOn(n), 60); // after React Flow has initialised its viewport
       } else pendingFocus.current = nodeId;
     },
     [centerOn],
@@ -188,7 +190,7 @@ function Workflow() {
     const n = nodeById.get(id);
     if (!n) return;
     pendingFocus.current = null;
-    centerOn(n);
+    setTimeout(() => centerOn(n), 60);
   }, [nodeById, centerOn]);
 
   const openTopic = useCallback(
@@ -216,11 +218,15 @@ function Workflow() {
   useEffect(() => {
     if (selTopic) {
       const t = topicById.get(selTopic);
-      if (t && !nodeById.has(`topic:${selTopic}`)) {
+      if (t) {
         setExpandedModules((s) => new Set(s).add(t.moduleId));
         setExpandedGroups((s) => new Set(s).add(t.groupId));
-        focusNode(`topic:${selTopic}`);
+        if (nodeById.has(`topic:${selTopic}`)) focusNode(`topic:${selTopic}`);
+        else pendingFocus.current = `topic:${selTopic}`;
       }
+    } else if (selModule && initialDeepLink.current) {
+      setExpandedModules((s) => new Set(s).add(selModule));
+      pendingFocus.current = `module:${selModule}`;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selTopic]);
@@ -403,7 +409,7 @@ function Workflow() {
             minZoom={0.08}
             maxZoom={1.6}
             onlyRenderVisibleElements
-            fitView
+            fitView={!initialDeepLink.current}
             fitViewOptions={{ nodes: [{ id: 'start' }, { id: 'module:m01' }, { id: 'module:m02' }], maxZoom: 0.95 }}
           >
             <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="var(--bg-grid)" />

@@ -211,3 +211,17 @@ body {
 .cm-editor.cm-focused {
   outline: none !important;
 }
+
+/* Our workflow node type is called "group"; neutralise React Flow's built-in group-node styling. */
+.react-flow__node-group,
+.react-flow__node-group.selectable:hover,
+.react-flow__node-group.selected,
+.react-flow__node-group.selectable.selected {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  width: auto;
+  height: auto;
+}

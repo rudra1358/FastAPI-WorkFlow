@@ -1,0 +1,49 @@
+# docker compose up --build
+#   API ........ http://localhost:8000/docs
+#   Prometheus . http://localhost:9090   (try the query: rate(ml_predictions_total[1m]))
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://mlp:mlp@postgres:5432/mlp
+      REDIS_URL: redis://redis:6379/0
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-change-me-admin-key}
+    volumes:
+      - model-store:/app/models          # uploaded artifacts survive container restarts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: mlp
+      POSTGRES_PASSWORD: mlp             # demo only - use a secret manager in production
+      POSTGRES_DB: mlp
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlp -d mlp"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api
+
+volumes:
+  pg-data:
+  model-store:

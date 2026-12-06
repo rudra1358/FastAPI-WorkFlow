@@ -1,7 +1,7 @@
 """Read-only model endpoints for any authenticated user."""
 from typing import Annotated
 
-from fastapi import APIRouter, Path
+from fastapi import APIRouter, Path, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -35,3 +35,10 @@ def list_models(user: AnyUser, db: DbSession) -> list[ModelSummary]:
 @router.get("/models/{name}/versions/{version}")
 def get_version(name: str, version: VersionRef, user: AnyUser, db: DbSession) -> VersionOut:
     return version_out(db, resolve(db, name, version))
+
+
+@router.get("/models/{name}/versions/{version}/schema")
+def input_schema(name: str, version: VersionRef, user: AnyUser, db: DbSession, request: Request) -> dict:
+    """JSON Schema of ONE instance. Dynamic models don't appear in /docs, so clients read it here."""
+    loaded = request.app.state.model_cache.get(resolve(db, name, version))
+    return loaded.input_model.model_json_schema()
