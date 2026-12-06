@@ -420,3 +420,48 @@ At the end, ids that don't exist anywhere are reported by the QA script and must
 - security-best-practices — Auth Security Best Practices
 - cors-for-auth — CORS for Authenticated Frontends (Brief)
 - csrf-protection — CSRF: When Cookies Carry Your Auth
+
+## m14 — Advanced FastAPI Features
+- background-tasks — BackgroundTasks
+- long-running-tasks — Long-Running Tasks: Job ID + Status Polling
+- celery-task-queues — Celery and Task Queues
+- scheduled-jobs — Scheduled Jobs
+- sending-emails — Sending Emails
+- websockets — WebSockets
+- streaming-responses — Streaming Responses
+- server-sent-events — Server-Sent Events (SSE)
+- file-responses — File Responses (FileResponse)
+- upload-file-advanced — UploadFile in Depth: Size Limits, Type Checks, Chunked Saving
+- static-files — Static Files (StaticFiles)
+- jinja2-templates — HTML Templates (Jinja2Templates)
+- lifespan-events — Lifespan Events
+- startup-shutdown-management — Startup & Shutdown Management with app.state
+- custom-openapi-docs — Custom OpenAPI Documentation
+- api-versioning — API Versioning
+- pagination — Pagination (limit/offset and cursor)
+- filtering — Filtering
+- sorting — Sorting (safely)
+- rate-limiting — Rate Limiting
+- caching-redis — Caching: In-Memory TTL, HTTP Headers and Redis
+- redis-integration — Redis Integration (redis-py asyncio)
+- external-api-integrations — External API Integrations (httpx)
+- webhook-handling — Webhook Handling (HMAC signatures & idempotency)
+- graphql-overview — GraphQL Integration (Strawberry) — Overview
+
+## m15 — Testing FastAPI Applications
+- why-testing — Why Testing Is Important
+- unit-testing — Unit Testing
+- integration-testing — Integration Testing
+- pytest-basics — pytest Basics
+- pytest-fixtures — Fixtures, Scopes and conftest.py
+- testclient — TestClient
+- httpx-async-client — HTTPX AsyncClient + ASGITransport
+- testing-get-endpoints — Testing GET Endpoints
+- testing-post-endpoints — Testing POST Endpoints
+- testing-authentication — Testing Authentication
+- testing-with-dependency-overrides — Dependency Overrides in Tests
+- testing-database-operations — Testing Database Operations
+- mocking-in-tests — Mocking (monkeypatch, unittest.mock, respx)
+- async-tests — Async Tests (anyio marker vs pytest-asyncio)
+- test-coverage — Test Coverage (pytest-cov)
+- test-environments — Test Environments (settings override, .env.test)
