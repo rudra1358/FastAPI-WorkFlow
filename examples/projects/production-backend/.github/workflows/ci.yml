@@ -1,0 +1,59 @@
+# NOTE: GitHub only runs workflows from .github/workflows/ at the REPOSITORY ROOT.
+# This file assumes this project IS the repository. Inside a bigger repo, move it to the
+# root and add `defaults: run: working-directory: path/to/production-backend`.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Unit + integration tests (SQLite + fakeredis)
+        run: pytest -q
+
+  migrations:
+    # Prove the migrations also run on the real production database engine.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app" --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://app:app@localhost:5432/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: alembic upgrade head
+      - run: alembic check          # fails if models changed without a new migration
+      - run: alembic downgrade base
+
+  docker:
+    needs: [test, migrations]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t production-backend:${{ github.sha }} .

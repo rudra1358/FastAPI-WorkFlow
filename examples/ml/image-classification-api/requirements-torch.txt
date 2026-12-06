@@ -1,0 +1,10 @@
+# OPTIONAL: only needed for MODEL_BACKEND=torch (pretrained ImageNet classifier).
+# Install AFTER requirements.txt. Pick ONE of the two lines below.
+#
+# CPU-only wheels (small, works everywhere, ~200 MB):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#
+# NVIDIA GPU (e.g. RTX 3050) - check https://pytorch.org/get-started/locally/ for the current CUDA version:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+torch>=2.4
+torchvision>=0.19

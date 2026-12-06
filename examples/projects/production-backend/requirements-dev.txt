@@ -1,0 +1,7 @@
+# Everything needed to develop and test (not shipped in the image)
+-r requirements.txt
+aiosqlite>=0.20
+fakeredis>=2.23
+pytest>=8
+httpx>=0.27
+ruff>=0.6

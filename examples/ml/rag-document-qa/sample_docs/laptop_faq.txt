@@ -1,0 +1,27 @@
+Northwind Labs IT Helpdesk - Laptop FAQ (fictional sample document)
+
+How do I connect to the VPN?
+Open the WireGuard app, select the "Northwind" tunnel and click Activate. The first time, sign in with
+your company account and approve the request in the authenticator app. If the connection fails,
+check that your system clock is correct and restart the app.
+
+My laptop battery drains very fast. What can I do?
+Lower the screen brightness, close browser tabs you do not need and check the battery report in the
+system settings. If the battery health is below 80 percent, open a ticket and IT will replace the
+battery free of charge during the three-year warranty period.
+
+Can I install my own software?
+You can install software from the company software center without approval. Other software needs a
+ticket with a short business reason. Pirated or cracked software is strictly forbidden.
+
+How do I get a second monitor?
+Office desks already have two monitors. For your home office, buy a monitor using the 500 EUR home
+office allowance described in the employee handbook.
+
+What should I do if my laptop is lost or stolen?
+Report it to it-help@northwind.example immediately, even outside working hours. IT will lock and wipe
+the device remotely. Because laptops use full-disk encryption, the data on the disk cannot be read
+without your password.
+
+How often are laptops replaced?
+Laptops are replaced every three years, or earlier if they are broken and cannot be repaired.

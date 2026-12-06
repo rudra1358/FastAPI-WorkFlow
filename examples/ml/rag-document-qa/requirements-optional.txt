@@ -1,0 +1,5 @@
+# OPTIONAL production backends (not needed for the default offline setup or the tests).
+# Real semantic embeddings (all-MiniLM-L6-v2, ~90 MB download, runs fine on CPU):
+sentence-transformers>=3.0
+# Qdrant vector database client (start Qdrant with: docker compose --profile qdrant up):
+qdrant-client>=1.12

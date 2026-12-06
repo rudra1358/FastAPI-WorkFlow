@@ -1,0 +1,25 @@
+# Default (offline): docker compose up --build
+# With Qdrant:       pip install qdrant-client is needed in the image -> see README, then
+#                    docker compose --profile qdrant up --build
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - rag-data:/data
+
+  qdrant:
+    profiles: ["qdrant"]
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"          # REST API + web dashboard at http://localhost:6333/dashboard
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+volumes:
+  rag-data:
+  qdrant-data:

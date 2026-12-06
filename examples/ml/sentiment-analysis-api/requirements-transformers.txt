@@ -1,0 +1,5 @@
+# OPTIONAL: only for SENTIMENT_BACKEND=transformers (DistilBERT fine-tuned on SST-2, ~270 MB download).
+# Install PyTorch first (CPU wheels shown; see https://pytorch.org/get-started/locally/ for CUDA):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+transformers>=4.45
+torch>=2.4

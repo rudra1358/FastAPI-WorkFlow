@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Heart Risk Decision Support (Demo)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 1.5rem auto; padding: 0 1rem; }
+    .disclaimer { background: #fef3c7; border: 2px solid #f59e0b; padding: .8rem; border-radius: 8px; font-weight: 600; }
+    form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .6rem 1rem; margin-top: 1rem; }
+    label { font-size: .85rem; font-weight: 600; }
+    input, select { width: 100%; padding: .35rem; box-sizing: border-box; }
+    .wide { grid-column: span 3; }
+    button { padding: .6rem; cursor: pointer; }
+    #result { margin-top: 1rem; padding: 1rem; border-radius: 8px; }
+    .low { background: #dcfce7; } .moderate { background: #fef9c3; } .high { background: #fee2e2; }
+    .error { color: #b91c1c; }
+    table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: .3rem; border-bottom: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <h1>Heart Risk Decision Support <small>(demo)</small></h1>
+  <p class="disclaimer">
+    Predictions are decision-support estimates from a model trained on SYNTHETIC data.
+    They are NOT medical diagnoses and must not replace a qualified clinician.
+  </p>
+
+  <label class="wide">Your API key
+    <input id="apiKey" type="password" placeholder="hr_..." autocomplete="off" />
+  </label>
+
+  <form id="form">
+    <label>Patient ref (no names)<input name="patient_ref" value="P-0001" /></label>
+    <label>Age<input name="age" type="number" value="58" /></label>
+    <label>Sex<select name="sex"><option>male</option><option>female</option></select></label>
+    <label>Systolic BP (mmHg)<input name="systolic_bp" type="number" value="148" /></label>
+    <label>Diastolic BP (mmHg)<input name="diastolic_bp" type="number" value="92" /></label>
+    <label>Resting heart rate<input name="resting_heart_rate" type="number" value="78" /></label>
+    <label>Total cholesterol (mg/dL)<input name="total_cholesterol" type="number" value="240" /></label>
+    <label>HDL (mg/dL)<input name="hdl_cholesterol" type="number" value="38" /></label>
+    <label>Fasting glucose (mg/dL)<input name="fasting_glucose" type="number" value="105" /></label>
+    <label>BMI<input name="bmi" type="number" step="0.1" value="31.2" /></label>
+    <label><input type="checkbox" name="smoker" checked style="width:auto" /> Smoker</label>
+    <label><input type="checkbox" name="diabetes" style="width:auto" /> Diabetes</label>
+    <label><input type="checkbox" name="physically_active" style="width:auto" /> Physically active</label>
+    <button class="wide" type="submit">Estimate risk</button>
+  </form>
+  <div id="result" hidden></div>
+
+  <h2>My recent predictions</h2>
+  <button id="loadHistory">Load history</button>
+  <table><tbody id="history"></tbody></table>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+    const headers = () => ({ "Content-Type": "application/json", "X-API-Key": document.getElementById("apiKey").value });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const f = form.elements;
+      const numbers = ["age", "systolic_bp", "diastolic_bp", "resting_heart_rate", "total_cholesterol",
+                       "hdl_cholesterol", "fasting_glucose", "bmi"];
+      const payload = { patient_ref: f.patient_ref.value || null, sex: f.sex.value,
+                        smoker: f.smoker.checked, diabetes: f.diabetes.checked,
+                        physically_active: f.physically_active.checked };
+      for (const n of numbers) payload[n] = Number(f[n].value);
+
+      result.hidden = false;
+      try {
+        const response = await fetch(`${API_URL}/predict`, { method: "POST", headers: headers(), body: JSON.stringify(payload) });
+        const data = await response.json();
+        if (response.status === 401) { result.className = "error"; result.textContent = data.detail; return; }
+        if (!response.ok) {
+          result.className = "error";
+          result.textContent = data.detail.map((d) => `${d.loc.slice(1).join(".") || "input"}: ${d.msg}`).join(" | ");
+          return;
+        }
+        result.className = data.risk_category;
+        result.textContent = `Estimated 10-year risk: ${(data.risk_probability * 100).toFixed(1)}% ` +
+          `(${data.risk_category}). ${data.disclaimer}`;
+      } catch (err) {
+        result.className = "error";
+        result.textContent = `Cannot reach ${API_URL}: ${err}`;
+      }
+    });
+
+    document.getElementById("loadHistory").addEventListener("click", async () => {
+      const response = await fetch(`${API_URL}/me/predictions`, { headers: headers() });
+      const data = await response.json();
+      const tbody = document.getElementById("history");
+      if (!response.ok) { tbody.innerHTML = `<tr><td class="error">${response.status}: request failed</td></tr>`; return; }
+      tbody.replaceChildren(...data.items.map((i) => {
+        const tr = document.createElement("tr");
+        tr.className = i.risk_category;
+        for (const v of [i.created_at.slice(0, 19), i.patient_ref ?? "-", (i.risk_probability * 100).toFixed(1) + "%", i.risk_category]) {
+          const td = document.createElement("td");
+          td.textContent = v;
+          tr.appendChild(td);
+        }
+        return tr;
+      }));
+    });
+  </script>
+</body>
+</html>

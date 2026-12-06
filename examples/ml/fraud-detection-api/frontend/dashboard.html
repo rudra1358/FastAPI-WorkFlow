@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fraud Model Monitoring</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .card { background: #f1f5f9; border-radius: 8px; padding: .8rem; }
+    .card b { display: block; font-size: 1.6rem; }
+    .alert { background: #fee2e2; color: #991b1b; padding: .6rem; border-radius: 6px; margin-top: 1rem; }
+    .bar { display: flex; align-items: center; gap: .5rem; margin: .2rem 0; }
+    .bar span:first-child { width: 70px; font-family: monospace; }
+    .bar div { background: #6366f1; height: 14px; border-radius: 3px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .9rem; }
+    th, td { text-align: left; padding: .35rem; border-bottom: 1px solid #e2e8f0; }
+    tr.fraud { background: #fef2f2; }
+    #status { color: #64748b; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <h1>Fraud Model Monitoring</h1>
+  <p id="status">Connecting...</p>
+  <div class="cards">
+    <div class="card">Predictions<b id="total">-</b></div>
+    <div class="card">Flagged as fraud<b id="frauds">-</b></div>
+    <div class="card">Fraud rate (training)<b id="rate">-</b></div>
+    <div class="card">Avg latency<b id="latency">-</b></div>
+  </div>
+  <div id="alerts"></div>
+
+  <h2>Probability distribution</h2>
+  <div id="buckets"></div>
+
+  <h2>Latest predictions</h2>
+  <table>
+    <thead><tr><th>#</th><th>Time (UTC)</th><th>Transaction</th><th>Amount</th><th>Category</th><th>Probability</th><th>Decision</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+    const REFRESH_MS = 3000;
+    const $ = (id) => document.getElementById(id);
+    const pct = (x) => (x * 100).toFixed(1) + "%";
+
+    // Values from the API are inserted with textContent, never innerHTML,
+    // so a malicious transaction_id cannot inject HTML/JS into this page.
+    function cell(row, text) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      row.appendChild(td);
+    }
+
+    async function refresh() {
+      try {
+        const [stats, recent] = await Promise.all([
+          fetch(`${API_URL}/monitoring/stats`).then((r) => r.json()),
+          fetch(`${API_URL}/predictions?limit=15`).then((r) => r.json()),
+        ]);
+        $("total").textContent = stats.total_predictions;
+        $("frauds").textContent = stats.fraud_predictions;
+        $("rate").textContent = `${pct(stats.fraud_rate)} (${pct(stats.training_fraud_rate)})`;
+        $("latency").textContent = stats.avg_latency_ms.toFixed(1) + " ms";
+
+        $("alerts").replaceChildren(...stats.alerts.map((a) => {
+          const div = document.createElement("div");
+          div.className = "alert";
+          div.textContent = "ALERT: " + a;
+          return div;
+        }));
+
+        const max = Math.max(1, ...Object.values(stats.probability_buckets));
+        $("buckets").replaceChildren(...Object.entries(stats.probability_buckets).map(([label, n]) => {
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          bar.innerHTML = `<span>${label}</span><div style="width:${(n / max) * 300}px"></div><span>${n}</span>`;
+          return bar;
+        }));
+
+        $("rows").replaceChildren(...recent.map((p) => {
+          const tr = document.createElement("tr");
+          if (p.is_fraud) tr.className = "fraud";
+          [p.id, p.created_at.slice(11, 19), p.transaction_id ?? "-", "$" + p.amount.toFixed(2),
+           p.merchant_category, pct(p.fraud_probability), p.is_fraud ? "FRAUD" : "ok"]
+            .forEach((v) => cell(tr, v));
+          return tr;
+        }));
+        $("status").textContent =
+          `Model ${stats.model_version}, threshold ${stats.threshold}. Updated ${new Date().toLocaleTimeString()} (every ${REFRESH_MS / 1000}s)`;
+      } catch (err) {
+        $("status").textContent = `Cannot reach ${API_URL}: ${err}`;
+      }
+    }
+
+    refresh();
+    setInterval(refresh, REFRESH_MS); // simple polling
+  </script>
+</body>
+</html>

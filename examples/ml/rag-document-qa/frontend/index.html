@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Document Q&amp;A</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1e293b; }
+    input[type=text], input[type=password] { width: 100%; padding: .5rem; font: inherit; border: 1px solid #cbd5e1; border-radius: 6px; }
+    button { padding: .5rem 1rem; border: 0; border-radius: 6px; background: #7c3aed; color: #fff; cursor: pointer; }
+    .row { display: flex; gap: .5rem; align-items: center; }
+    #answer { white-space: pre-wrap; background: #f5f3ff; padding: 1rem; border-radius: 8px; min-height: 2rem; }
+    details { border: 1px solid #e2e8f0; border-radius: 6px; padding: .4rem .6rem; margin: .4rem 0; }
+    summary { cursor: pointer; }
+    pre { white-space: pre-wrap; font-size: .85rem; color: #475569; }
+    .error { color: #b91c1c; }
+    li button { background: #fff; color: #b91c1c; border: 1px solid #fecaca; padding: .1rem .5rem; }
+  </style>
+</head>
+<body>
+  <h1>Ask your documents</h1>
+  <p><label>API key <input id="key" type="password" placeholder="dev-secret-key" /></label></p>
+
+  <h3>1. Upload (.txt, .md, .pdf)</h3>
+  <div class="row"><input id="file" type="file" accept=".txt,.md,.pdf" /><button id="upload">Upload</button></div>
+  <ul id="docs"></ul>
+
+  <h3>2. Ask</h3>
+  <div class="row"><input id="question" type="text" placeholder="How many vacation days can I carry over?" /><button id="ask">Ask</button></div>
+  <h4>Answer</h4>
+  <div id="answer"></div>
+  <h4>Sources</h4>
+  <div id="sources"></div>
+
+  <script>
+    const API = ""; // same origin; set to "http://localhost:8000" if you open this file directly
+    const keyEl = document.getElementById("key");
+    keyEl.value = localStorage.getItem("ragKey") ?? "dev-secret-key";
+    keyEl.onchange = () => { localStorage.setItem("ragKey", keyEl.value); loadDocs(); };
+    const auth = () => ({ "X-API-Key": keyEl.value });
+    const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    async function loadDocs() {
+      const res = await fetch(`${API}/documents`, { headers: auth() });
+      const list = document.getElementById("docs");
+      if (!res.ok) { list.innerHTML = `<li class="error">${res.status}: ${(await res.json()).detail}</li>`; return; }
+      const docs = await res.json();
+      list.innerHTML = docs.map((d) => `<li>${escapeHtml(d.filename)} — ${d.chunks} chunks <button data-id="${d.doc_id}">delete</button></li>`).join("") || "<li>No documents yet.</li>";
+      list.querySelectorAll("button").forEach((b) => (b.onclick = async () => {
+        await fetch(`${API}/documents/${b.dataset.id}`, { method: "DELETE", headers: auth() });
+        loadDocs();
+      }));
+    }
+
+    document.getElementById("upload").onclick = async () => {
+      const file = document.getElementById("file").files[0];
+      if (!file) return;
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(`${API}/documents`, { method: "POST", headers: auth(), body: form });
+      if (!res.ok) alert(`${res.status}: ${(await res.json()).detail}`);
+      loadDocs();
+    };
+
+    function showSources(sources) {
+      document.getElementById("sources").innerHTML = sources.map((s) =>
+        `<details><summary>[${s.ref}] ${escapeHtml(s.filename)}${s.page ? ` p.${s.page}` : ""}, chunk ${s.chunk_index} — score ${s.score.toFixed(3)}</summary><pre>${escapeHtml(s.text)}</pre></details>`
+      ).join("") || "<p>No relevant passages found.</p>";
+    }
+
+    // Streaming answer: POST + read the SSE body with a ReadableStream.
+    document.getElementById("ask").onclick = async () => {
+      const answer = document.getElementById("answer");
+      answer.textContent = "…";
+      document.getElementById("sources").innerHTML = "";
+      const res = await fetch(`${API}/ask/stream`, {
+        method: "POST",
+        headers: { ...auth(), "Content-Type": "application/json" },
+        body: JSON.stringify({ question: document.getElementById("question").value }),
+      });
+      if (!res.ok) { answer.innerHTML = `<span class="error">${res.status}: ${JSON.stringify((await res.json()).detail)}</span>`; return; }
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "", text = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+        const events = buffer.split("\n\n");
+        buffer = events.pop();
+        for (const raw of events) {
+          const event = raw.match(/^event: (.*)$/m)?.[1];
+          const data = JSON.parse(raw.match(/^data: (.*)$/m)?.[1] ?? "null");
+          if (event === "sources") showSources(data);
+          if (event === "delta") { text += data.content; answer.textContent = text; }
+          if (event === "error") answer.insertAdjacentHTML("beforeend", `<p class="error">${data.detail}</p>`);
+          if (event === "done") answer.insertAdjacentHTML("beforeend", `<p><small>mode: ${data.mode}</small></p>`);
+        }
+      }
+    };
+    loadDocs();
+  </script>
+</body>
+</html>

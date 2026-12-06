@@ -1,0 +1,7 @@
+# Serving environment (must use the SAME scikit-learn version as the notebook)
+fastapi[standard]==0.165.2
+pydantic-settings==2.16.4
+scikit-learn==1.9.1
+pandas==3.1.2
+numpy==2.5.5
+joblib==1.6.0

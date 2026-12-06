@@ -1,0 +1,32 @@
+# Runs the API + a PostgreSQL database.   docker compose up --build
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth
+      POSTGRES_DB: auth
+    ports:
+      - "5432:5432"          # lets you also connect from your machine (psql, DBeaver, the app run locally)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth -d auth"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build: .
+    environment:
+      # "db" is the service name above: containers reach each other by service name.
+      DATABASE_URL: postgresql+psycopg://auth:auth@db:5432/auth
+      SECRET_KEY: ${SECRET_KEY:-please-set-a-real-secret-in-your-shell-or-.env}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy   # wait until Postgres accepts connections
+
+volumes:
+  pgdata:

@@ -1,0 +1,35 @@
+# docker compose up --build                  -> API with the offline Echo provider
+# docker compose --profile ollama up --build -> API + a local Ollama LLM server
+#   then once: docker compose exec ollama ollama pull llama3.2:3b
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env          # your secrets (LLM_API_KEY...) - never commit this file
+        required: false
+    environment:
+      DATABASE_URL: sqlite:////data/chat.db
+    volumes:
+      - chat-data:/data      # keep the database when the container is recreated
+
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    # GPU: uncomment on a machine with the NVIDIA Container Toolkit installed.
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  chat-data:
+  ollama-models:

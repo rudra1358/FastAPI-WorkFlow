@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Score Predictor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 2rem auto; padding: 0 1rem; }
+    label { display: block; margin-top: .75rem; font-weight: 600; }
+    input { width: 100%; padding: .4rem; box-sizing: border-box; }
+    button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+    #result { margin-top: 1.5rem; padding: 1rem; border-radius: 8px; background: #f1f5f9; }
+    .error { color: #b91c1c; }
+    .score { font-size: 2.5rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Student Score Predictor</h1>
+  <p>Enter a student's habits. The API predicts the final exam score (0-100).</p>
+
+  <form id="form">
+    <label>Study hours per week <input name="study_hours_per_week" type="number" step="0.1" value="15" /></label>
+    <label>Attendance (%) <input name="attendance_percent" type="number" step="0.1" value="90" /></label>
+    <label>Previous exam score <input name="previous_score" type="number" value="70" /></label>
+    <label>Sleep hours per night <input name="sleep_hours" type="number" step="0.1" value="7.5" /></label>
+    <label>Tutoring sessions per month <input name="tutoring_sessions_per_month" type="number" value="2" /></label>
+    <label><input name="extracurricular" type="checkbox" checked style="width:auto" /> Does extracurricular activities</label>
+    <button type="submit">Predict score</button>
+  </form>
+
+  <div id="result" hidden></div>
+
+  <script>
+    // Where the FastAPI server runs. Change this after you deploy.
+    const API_URL = "http://127.0.0.1:8000";
+
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault(); // stop the browser from reloading the page
+      const f = form.elements;
+      const payload = {
+        study_hours_per_week: Number(f.study_hours_per_week.value),
+        attendance_percent: Number(f.attendance_percent.value),
+        previous_score: Number(f.previous_score.value),
+        sleep_hours: Number(f.sleep_hours.value),
+        tutoring_sessions_per_month: Number(f.tutoring_sessions_per_month.value),
+        extracurricular: f.extracurricular.checked,
+      };
+      result.hidden = false;
+      result.textContent = "Predicting...";
+      try {
+        const response = await fetch(`${API_URL}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          // 422: show which field was wrong
+          const msgs = data.detail.map((d) => `${d.loc.at(-1)}: ${d.msg}`).join("<br>");
+          result.innerHTML = `<p class="error">${msgs}</p>`;
+          return;
+        }
+        result.innerHTML = `
+          <div class="score">${data.predicted_score}</div>
+          <div>predicted final score (model ${data.model_version})</div>
+          ${data.was_clipped ? "<small>Raw prediction was outside 0-100 and was clipped.</small>" : ""}`;
+      } catch (err) {
+        result.innerHTML = `<p class="error">Could not reach the API at ${API_URL}. Is it running? (${err})</p>`;
+      }
+    });
+  </script>
+</body>
+</html>

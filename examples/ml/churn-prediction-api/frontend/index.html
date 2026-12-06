@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Churn Risk Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 2rem; }
+    form label { display: block; margin-top: .5rem; font-size: .9rem; font-weight: 600; }
+    input, select { width: 100%; padding: .35rem; box-sizing: border-box; }
+    button { margin-top: 1rem; width: 100%; padding: .6rem; cursor: pointer; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; }
+    .card { border-radius: 8px; padding: .7rem; background: #f1f5f9; }
+    .card b { display: block; font-size: 1.6rem; }
+    .low { background: #dcfce7; } .medium { background: #fef9c3; } .high { background: #fee2e2; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { text-align: left; padding: .35rem; border-bottom: 1px solid #e2e8f0; }
+    #result { margin-top: 1rem; padding: .8rem; border-radius: 8px; }
+    .error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>Customer Churn Risk</h1>
+  <div class="layout">
+    <section>
+      <h2>Score a customer</h2>
+      <form id="form">
+        <label>Customer id <input name="customer_id" value="C-1001" /></label>
+        <label>Tenure (months) <input name="tenure_months" type="number" value="3" /></label>
+        <label>Monthly charges <input name="monthly_charges" type="number" step="0.01" value="95.5" /></label>
+        <label>Support tickets (6 months) <input name="num_support_tickets" type="number" value="4" /></label>
+        <label>Contract
+          <select name="contract"><option>month_to_month</option><option>one_year</option><option>two_year</option></select>
+        </label>
+        <label>Payment method
+          <select name="payment_method"><option>electronic_check</option><option>credit_card</option><option>bank_transfer</option><option>mailed_check</option></select>
+        </label>
+        <label>Internet service
+          <select name="internet_service"><option>fiber_optic</option><option>dsl</option><option>none</option></select>
+        </label>
+        <label><input type="checkbox" name="senior_citizen" style="width:auto" /> Senior citizen</label>
+        <label><input type="checkbox" name="tech_support" style="width:auto" /> Has tech support</label>
+        <label><input type="checkbox" name="paperless_billing" checked style="width:auto" /> Paperless billing</label>
+        <button type="submit">Predict churn</button>
+      </form>
+      <div id="result" hidden></div>
+    </section>
+
+    <section>
+      <h2>Overview (latest prediction per customer)</h2>
+      <div class="cards">
+        <div class="card">Customers<b id="customers">-</b></div>
+        <div class="card low">Low risk<b id="low">-</b></div>
+        <div class="card medium">Medium risk<b id="medium">-</b></div>
+        <div class="card high">High risk<b id="high">-</b></div>
+      </div>
+      <h3>Highest-risk customers</h3>
+      <table>
+        <thead><tr><th>Customer</th><th>Churn probability</th><th>Risk</th><th>Scored at (UTC)</th></tr></thead>
+        <tbody id="top"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const f = form.elements;
+      const payload = {
+        customer_id: f.customer_id.value,
+        tenure_months: Number(f.tenure_months.value),
+        monthly_charges: Number(f.monthly_charges.value),
+        num_support_tickets: Number(f.num_support_tickets.value),
+        senior_citizen: f.senior_citizen.checked,
+        tech_support: f.tech_support.checked,
+        paperless_billing: f.paperless_billing.checked,
+        contract: f.contract.value,
+        payment_method: f.payment_method.value,
+        internet_service: f.internet_service.value,
+      };
+      result.hidden = false;
+      try {
+        const response = await fetch(`${API_URL}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          result.className = "error";
+          result.textContent = data.detail.map((d) => `${d.loc.at(-1)}: ${d.msg}`).join(" | ");
+          return;
+        }
+        result.className = data.risk_level;
+        result.textContent = `${data.customer_id}: ${(data.churn_probability * 100).toFixed(1)}% -> ` +
+          `${data.risk_level.toUpperCase()} risk. ${data.recommended_action}.`;
+        loadSummary();
+      } catch (err) {
+        result.className = "error";
+        result.textContent = `Cannot reach ${API_URL}: ${err}`;
+      }
+    });
+
+    async function loadSummary() {
+      try {
+        const s = await (await fetch(`${API_URL}/dashboard/summary`)).json();
+        document.getElementById("customers").textContent = s.customers;
+        for (const level of ["low", "medium", "high"]) {
+          document.getElementById(level).textContent = s.by_risk_level[level];
+        }
+        const tbody = document.getElementById("top");
+        tbody.replaceChildren(...s.top_risk_customers.map((p) => {
+          const tr = document.createElement("tr");
+          tr.className = p.risk_level;
+          // textContent (not innerHTML) so customer ids can't inject HTML
+          for (const v of [p.customer_id, (p.churn_probability * 100).toFixed(1) + "%", p.risk_level, p.created_at.slice(0, 19)]) {
+            const td = document.createElement("td");
+            td.textContent = v;
+            tr.appendChild(td);
+          }
+          return tr;
+        }));
+      } catch (err) {
+        console.error("summary failed", err);
+      }
+    }
+
+    loadSummary();
+    setInterval(loadSummary, 5000);
+  </script>
+</body>
+</html>

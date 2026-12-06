@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sentiment Analyzer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1e293b; }
+    textarea { width: 100%; min-height: 110px; font: inherit; padding: .5rem; }
+    button { padding: .5rem 1rem; border-radius: 6px; border: 0; background: #0d9488; color: #fff; cursor: pointer; }
+    .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: .75rem; margin: .5rem 0; }
+    .positive { border-left: 6px solid #16a34a; } .negative { border-left: 6px solid #dc2626; } .neutral { border-left: 6px solid #64748b; }
+    .bar { display: inline-block; height: 10px; background: #0d9488; border-radius: 3px; vertical-align: middle; }
+    .error { color: #b91c1c; white-space: pre-wrap; }
+    small { color: #64748b; }
+  </style>
+</head>
+<body>
+  <h1>Sentiment analyzer</h1>
+  <p>One review per line. One line calls <code>POST /predict</code>; several lines call <code>POST /predict/batch</code>.</p>
+  <textarea id="input">The delivery was quick and the staff were really helpful.
+The screen cracked after a week and support ignored me.
+The parcel was delivered on Monday.</textarea>
+  <p><button id="go">Analyze</button> <small id="counter"></small></p>
+  <div id="out"></div>
+  <p><small id="model"></small></p>
+
+  <script>
+    const API = ""; // same origin; use "http://localhost:8000" if you open this file directly
+    const input = document.getElementById("input");
+    const out = document.getElementById("out");
+    const lines = () => input.value.split("\n").map((l) => l.trim()).filter(Boolean);
+    const updateCounter = () => { document.getElementById("counter").textContent = `${lines().length} text(s), max 64, 1000 chars each`; };
+    input.addEventListener("input", updateCounter); updateCounter();
+
+    function render(result) {
+      const bars = Object.entries(result.probabilities).map(([label, p]) =>
+        `<div>${label.padEnd(9)} <span class="bar" style="width:${p * 200}px"></span> ${(p * 100).toFixed(1)}%</div>`).join("");
+      return `<div class="card ${result.label}"><b>${result.label}</b> (${(result.confidence * 100).toFixed(0)}%) — ${result.text}${bars}</div>`;
+    }
+
+    document.getElementById("go").onclick = async () => {
+      const texts = lines();
+      const single = texts.length <= 1;
+      const res = await fetch(`${API}${single ? "/predict" : "/predict/batch"}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(single ? { text: texts[0] ?? "" } : { texts }),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        // 422 errors list every problem: show the location and message of each
+        out.innerHTML = `<p class="error">${res.status}\n${body.detail.map((d) => `${d.loc.join(".")}: ${d.msg}`).join("\n")}</p>`;
+        return;
+      }
+      out.innerHTML = (single ? [body] : body.results).map(render).join("");
+    };
+
+    fetch(`${API}/model-info`).then((r) => r.json()).then((info) => {
+      document.getElementById("model").textContent =
+        `Model ${info.model_version} (${info.backend}) — held-out accuracy ${info.metrics.test_accuracy ?? "n/a"}. ${info.notes}`;
+    });
+  </script>
+</body>
+</html>
