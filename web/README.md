@@ -19,17 +19,18 @@ This explains how the site is put together, so you can read and extend the code.
 ## Data flow: from a content file to the screen
 
 ```
-src/data/topics/m05/basics.ts  ──┐
-src/data/modules/m05.ts        ──┼─► src/data/registry.ts  (import.meta.glob, sorting, lookup maps)
-src/data/projects/*.ts         ──┘          │
-                                            ├─► lib/search.ts      (index for Ctrl+K and map search)
-                                            ├─► lib/progress.ts    (status, recommendations)
-                                            └─► pages/*            (render)
+src/data/topics/m05/basics.ts ─┐                    ┌─► generated/content-index.json  (titles, prerequisites… ~70 KB gzip, loaded up front)
+src/data/projects/*.ts        ─┼─► buildIndex.ts ───┼─► generated/search-index.json   (word sets for search, loaded when search is first used)
+src/data/modules/mXX.ts       ─┘   (gen-index.mjs)  └─► generated/icons.ts            (only the lucide icons the content uses)
+
+registry.ts ── topics / projects (metadata) ──► map, lists, progress, search
+            └─ useTopic(id) / useProject(id) ──► downloads that one content file when it is opened
 ```
 
 1. **Content is plain TypeScript data.** A topic is an object that matches the `Topic` interface in `src/types/content.ts`, and it holds no UI code.
-2. **`registry.ts` discovers everything.** It globs `modules/m*.ts`, `topics/m*/*.ts` and `projects/*.ts` (files starting with `_` are ignored). It sorts topics by module, then group order, then file order, and exports lookup maps such as `topicById`, `moduleById` and `topicsOfGroup`.
-3. **Pages read from the registry.** For example, `TopicPage` gets `topicById.get(id)` and renders `<TopicContent>`.
+2. **A generator builds a small index.** `scripts/gen-index.mjs` loads every content file and writes three files into `src/data/generated/`. Those files are git-ignored and regenerated automatically: before `npm run dev`, before `npm run build`, and while the dev server runs, whenever a content file changes.
+3. **The app loads only the index up front.** The full lessons are about 4 MB of text. Loading them on the first visit would cost about 1.9 MB gzipped; loading only the index costs about 220 KB. Each topic file is a separate chunk, which `useTopic(id)` downloads when the lesson is opened.
+4. **Every page except the overview is code-split** (`App.tsx`). React Flow, the animations, the syntax highlighter and CodeMirror load only with the pages that use them.
 
 ## The workflow map (`pages/WorkflowPage.tsx`, `components/workflow/`)
 

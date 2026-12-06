@@ -5,7 +5,10 @@ import { currentStage, moduleProgress, overallProgress, projectProgress, recomme
 import { Icon } from '../lib/icons';
 import { accent, tint } from '../lib/colors';
 import { DifficultyBadge, TimeBadge } from '../components/common/Badges';
-import { VisualRenderer } from '../components/visuals/VisualRenderer';
+import { lazy, Suspense } from 'react';
+
+// The animation (and framer-motion) loads after the dashboard is on screen.
+const VisualRenderer = lazy(() => import('../components/visuals/VisualRenderer').then((m) => ({ default: m.VisualRenderer })));
 
 export default function OverviewPage() {
   const p = useProgress();
@@ -104,7 +107,9 @@ export default function OverviewPage() {
       <section className="mt-10">
         <h2 className="text-[20px] font-semibold text-fg">The big picture in 60 seconds</h2>
         <p className="mb-4 text-[14px] text-muted">Everything in this course is about one cycle: a client asks, a backend answers. Press play.</p>
-        <VisualRenderer spec={{ type: 'custom', component: 'request-response', title: 'The HTTP request–response cycle' }} />
+        <Suspense fallback={<div className="h-[380px] animate-pulse rounded-2xl border border-line bg-panel" />}>
+          <VisualRenderer spec={{ type: 'custom', component: 'request-response', title: 'The HTTP request–response cycle' }} />
+        </Suspense>
       </section>
 
       {/* path */}

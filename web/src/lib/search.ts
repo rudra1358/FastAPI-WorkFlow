@@ -1,38 +1,80 @@
 /**
- * Lightweight client-side search over topics, modules, projects and code examples.
+ * Client-side search over topics, modules, projects and code examples.
  * Scoring: exact/prefix title matches > title words > keywords > summary > body text.
+ *
+ * Titles, keywords and summaries are always available. The body text and code of every topic
+ * (search-index.json, ~300 KB gzipped) is downloaded the first time search is used; until it
+ * arrives, results are based on titles, keywords and summaries only.
  */
+import { useSyncExternalStore } from 'react';
 import { modules, projects, topics } from '../data/registry';
-import type { Module, Project, Topic } from '../types/content';
+import type { Module, ProjectMeta, SearchIndex, TopicMeta } from '../types/content';
 
 export type SearchResult =
-  | { kind: 'topic'; item: Topic; score: number; snippet?: string }
+  | { kind: 'topic'; item: TopicMeta; score: number }
   | { kind: 'module'; item: Module; score: number }
-  | { kind: 'project'; item: Project; score: number }
-  | { kind: 'example'; item: Topic; exampleTitle: string; score: number };
+  | { kind: 'project'; item: ProjectMeta; score: number }
+  | { kind: 'example'; item: TopicMeta; exampleTitle: string; score: number };
 
 const norm = (s: string) => s.toLowerCase().replace(/[`*_]/g, '');
 
 interface Indexed {
-  t: Topic;
+  t: TopicMeta;
   title: string;
   keywords: string;
   summary: string;
   body: string;
-  examples: { title: string; code: string }[];
+  examples: { title: string; normTitle: string; words: string }[];
+}
+
+/* ------------------------- lazy full-text data ------------------------- */
+
+let full: SearchIndex | null = null;
+let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+/** Start downloading the full-text search data (idempotent). */
+export function ensureSearchIndex(): Promise<void> {
+  if (full) return Promise.resolve();
+  if (!loading) {
+    loading = import('../data/generated/search-index.json')
+      .then((m) => {
+        full = m.default as SearchIndex;
+        index = null; // rebuild with body text
+        listeners.forEach((l) => l());
+      })
+      .catch(() => {
+        loading = null; // retry next time
+      });
+  }
+  return loading;
+}
+
+/** True once the full-text data is available; re-renders the caller when it arrives. */
+export function useSearchReady(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => full !== null,
+  );
 }
 
 let index: Indexed[] | null = null;
 function getIndex(): Indexed[] {
   if (!index) {
-    index = topics.map((t) => ({
-      t,
-      title: norm(t.title),
-      keywords: norm((t.keywords ?? []).join(' ')),
-      summary: norm(t.summary),
-      body: norm([t.what, t.why, t.how, t.when, t.where, ...(t.explanation ?? []).map((e) => e.heading + ' ' + e.body)].join(' ')),
-      examples: t.examples.map((e) => ({ title: norm(e.title), code: norm(e.code) })),
-    }));
+    index = topics.map((t) => {
+      const f = full?.[t.id];
+      return {
+        t,
+        title: norm(t.title),
+        keywords: norm((t.keywords ?? []).join(' ')),
+        summary: norm(t.summary),
+        body: f?.words ?? '',
+        examples: (f?.examples ?? []).map((e) => ({ title: e.title, normTitle: norm(e.title), words: e.words })),
+      };
+    });
   }
   return index;
 }
@@ -55,12 +97,13 @@ function scoreText(q: string, words: string[], title: string, keywords: string, 
   return s;
 }
 
-export function searchTopics(query: string, limit = 30): Topic[] {
+export function searchTopics(query: string, limit = 30): TopicMeta[] {
   const q = norm(query.trim());
   if (!q) return [];
+  ensureSearchIndex();
   const words = q.split(/\s+/);
   return getIndex()
-    .map((x) => ({ t: x.t, s: scoreText(q, words, x.title, x.keywords, x.summary, x.body + ' ' + x.examples.map((e) => e.title + ' ' + e.code).join(' ')) }))
+    .map((x) => ({ t: x.t, s: scoreText(q, words, x.title, x.keywords, x.summary, x.body + ' ' + x.examples.map((e) => e.normTitle + ' ' + e.words).join(' ')) }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)
@@ -70,6 +113,7 @@ export function searchTopics(query: string, limit = 30): Topic[] {
 export function searchAll(query: string): SearchResult[] {
   const q = norm(query.trim());
   if (!q) return [];
+  ensureSearchIndex();
   const words = q.split(/\s+/);
   const out: SearchResult[] = [];
 
@@ -85,8 +129,8 @@ export function searchAll(query: string): SearchResult[] {
     const s = scoreText(q, words, x.title, x.keywords, x.summary, x.body);
     if (s > 0) out.push({ kind: 'topic', item: x.t, score: s });
     for (const e of x.examples) {
-      const es = scoreText(q, words, e.title, '', '', e.code);
-      if (es >= 12) out.push({ kind: 'example', item: x.t, exampleTitle: x.t.examples.find((ee) => norm(ee.title) === e.title)?.title ?? e.title, score: es * 0.6 });
+      const es = scoreText(q, words, e.normTitle, '', '', e.words);
+      if (es >= 12) out.push({ kind: 'example', item: x.t, exampleTitle: e.title, score: es * 0.6 });
     }
   }
   return out.sort((a, b) => b.score - a.score).slice(0, 40);

@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "gen-index": "node scripts/gen-index.mjs",
+    "predev": "node scripts/gen-index.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/gen-index.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "qa": "node scripts/qa-content.mjs",

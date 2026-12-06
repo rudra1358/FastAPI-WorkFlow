@@ -3,16 +3,22 @@ import { createBrowserRouter, RouterProvider, useLocation } from 'react-router-d
 import { Loader2 } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
 import OverviewPage from './pages/OverviewPage';
-import { ModulePage, ModulesPage, TopicPage } from './pages/ModulePages';
-import { ProjectPage, ProjectsPage } from './pages/ProjectPages';
-import ProgressPage from './pages/ProgressPage';
-import ResourcesPage from './pages/ResourcesPage';
-import MLArchitecturePage from './pages/MLArchitecturePage';
 import { NotFound } from './pages/NotFound';
 
-// Heavier pages are code-split: React Flow canvas and the CodeMirror editor.
+// Every page except the overview is code-split, so the first visit only downloads what it shows
+// (React Flow, the visuals, syntax highlighting and CodeMirror load with the pages that use them).
 const WorkflowPage = lazy(() => import('./pages/WorkflowPage'));
 const PlaygroundPage = lazy(() => import('./pages/PlaygroundPage'));
+const ModulesPage = lazy(() => import('./pages/ModulePages').then((m) => ({ default: m.ModulesPage })));
+const ModulePage = lazy(() => import('./pages/ModulePages').then((m) => ({ default: m.ModulePage })));
+const TopicPage = lazy(() => import('./pages/ModulePages').then((m) => ({ default: m.TopicPage })));
+const ProjectsPage = lazy(() => import('./pages/ProjectPages').then((m) => ({ default: m.ProjectsPage })));
+const ProjectPage = lazy(() => import('./pages/ProjectPages').then((m) => ({ default: m.ProjectPage })));
+const ProgressPage = lazy(() => import('./pages/ProgressPage'));
+const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
+const MLArchitecturePage = lazy(() => import('./pages/MLArchitecturePage'));
+
+const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
 
 function Loading() {
   return (
@@ -40,16 +46,16 @@ const router = createBrowserRouter([
     ),
     children: [
       { path: '/', element: <OverviewPage /> },
-      { path: '/workflow', element: <Suspense fallback={<Loading />}><WorkflowPage /></Suspense> },
-      { path: '/modules', element: <ModulesPage /> },
-      { path: '/modules/:moduleId', element: <ModulePage /> },
-      { path: '/topics/:topicId', element: <TopicPage /> },
-      { path: '/projects', element: <ProjectsPage /> },
-      { path: '/projects/:projectId', element: <ProjectPage /> },
-      { path: '/playground', element: <Suspense fallback={<Loading />}><PlaygroundPage /></Suspense> },
-      { path: '/progress', element: <ProgressPage /> },
-      { path: '/resources', element: <ResourcesPage /> },
-      { path: '/ml-architecture', element: <MLArchitecturePage /> },
+      { path: '/workflow', element: page(<WorkflowPage />) },
+      { path: '/modules', element: page(<ModulesPage />) },
+      { path: '/modules/:moduleId', element: page(<ModulePage />) },
+      { path: '/topics/:topicId', element: page(<TopicPage />) },
+      { path: '/projects', element: page(<ProjectsPage />) },
+      { path: '/projects/:projectId', element: page(<ProjectPage />) },
+      { path: '/playground', element: page(<PlaygroundPage />) },
+      { path: '/progress', element: page(<ProgressPage />) },
+      { path: '/resources', element: page(<ResourcesPage />) },
+      { path: '/ml-architecture', element: page(<MLArchitecturePage />) },
       { path: '*', element: <NotFound /> },
     ],
   },

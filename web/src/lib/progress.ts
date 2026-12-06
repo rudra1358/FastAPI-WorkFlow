@@ -4,7 +4,9 @@
  */
 import { useSyncExternalStore } from 'react';
 import { moduleById, projects, topicById, topics, topicsOfModule } from '../data/registry';
-import type { Topic } from '../types/content';
+import type { TopicMeta } from '../types/content';
+
+type HasPrereqs = Pick<TopicMeta, 'id' | 'prerequisites'>;
 
 export type TopicStatus = 'not-started' | 'in-progress' | 'completed';
 
@@ -112,13 +114,13 @@ export function statusOf(p: ProgressState, id: string): TopicStatus {
 }
 
 /** A topic is "locked" (soft lock — still navigable) when a prerequisite is not completed. */
-export function missingPrereqs(p: ProgressState, t: Topic): Topic[] {
+export function missingPrereqs(p: ProgressState, t: HasPrereqs): TopicMeta[] {
   return t.prerequisites
     .map((id) => topicById.get(id))
-    .filter((x): x is Topic => !!x && p.topics[x.id] !== 'completed');
+    .filter((x): x is TopicMeta => !!x && p.topics[x.id] !== 'completed');
 }
 
-export function isLocked(p: ProgressState, t: Topic): boolean {
+export function isLocked(p: ProgressState, t: HasPrereqs): boolean {
   return statusOf(p, t.id) === 'not-started' && missingPrereqs(p, t).length > 0;
 }
 
@@ -136,8 +138,8 @@ export function overallProgress(p: ProgressState) {
 
 export function projectProgress(p: ProgressState, projectId: string) {
   const proj = projects.find((x) => x.id === projectId);
-  const total = proj?.steps.length ?? 0;
-  const done = (p.projectSteps[projectId] ?? []).filter((s) => proj?.steps.some((st) => st.id === s)).length;
+  const total = proj?.stepIds.length ?? 0;
+  const done = (p.projectSteps[projectId] ?? []).filter((s) => proj?.stepIds.includes(s)).length;
   return { total, done, pct: total ? done / total : 0 };
 }
 
@@ -146,9 +148,9 @@ export function projectProgress(p: ProgressState, projectId: string) {
  * and whose prerequisites are all completed. In-progress topics come first.
  */
 // Progress snapshots are immutable, so results can be cached per snapshot.
-const recCache = new WeakMap<ProgressState, Map<number, Topic[]>>();
+const recCache = new WeakMap<ProgressState, Map<number, TopicMeta[]>>();
 
-export function recommendedTopics(p: ProgressState, limit = 3): Topic[] {
+export function recommendedTopics(p: ProgressState, limit = 3): TopicMeta[] {
   let byLimit = recCache.get(p);
   if (!byLimit) recCache.set(p, (byLimit = new Map()));
   const hit = byLimit.get(limit);
@@ -158,10 +160,10 @@ export function recommendedTopics(p: ProgressState, limit = 3): Topic[] {
   return res;
 }
 
-function computeRecommended(p: ProgressState, limit: number): Topic[] {
+function computeRecommended(p: ProgressState, limit: number): TopicMeta[] {
   const inProgress = topics.filter((t) => p.topics[t.id] === 'in-progress');
   const ready = topics.filter((t) => !p.topics[t.id] && missingPrereqs(p, t).length === 0);
-  const out: Topic[] = [];
+  const out: TopicMeta[] = [];
   for (const t of [...inProgress, ...ready]) {
     if (!out.includes(t)) out.push(t);
     if (out.length >= limit) break;

@@ -19,13 +19,13 @@ import {
 } from 'lucide-react';
 import { buildLayout, type FlowNode } from '../components/workflow/layout';
 import { nodeTypes, WorkflowContext, type WorkflowCtx } from '../components/workflow/nodes';
-import { TopicContent } from '../components/topic/TopicContent';
+import { TopicView } from '../components/topic/TopicView';
 import { ModuleSummary } from '../components/topic/ModuleSummary';
 import { Icon } from '../lib/icons';
 import { accent, DIFFICULTY_META } from '../lib/colors';
 import { dependentsOf, moduleById, modules, topicById, topics } from '../data/registry';
 import { moduleProgress, recommendedTopics, useProgress } from '../lib/progress';
-import { searchTopics } from '../lib/search';
+import { searchTopics, useSearchReady } from '../lib/search';
 import type { Difficulty } from '../types/content';
 
 const ONBOARD_KEY = 'fwn.workflow.onboarded';
@@ -68,7 +68,9 @@ function Workflow() {
   const nodeById = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
 
   /* ---------------- filters ---------------- */
-  const searchHits = useMemo(() => (query.trim().length >= 2 ? new Set(searchTopics(query, 200).map((t) => t.id)) : null), [query]);
+  const fullText = useSearchReady(); // refresh hits once the full-text search data has loaded
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fullText is a deliberate re-run signal
+  const searchHits = useMemo(() => (query.trim().length >= 2 ? new Set(searchTopics(query, 200).map((t) => t.id)) : null), [query, fullText]);
   const matching = useMemo(() => {
     if (!searchHits && difficulties.size === 0) return null;
     return new Set(topics.filter((t) => (!searchHits || searchHits.has(t.id)) && (difficulties.size === 0 || difficulties.has(t.difficulty))).map((t) => t.id));
@@ -510,7 +512,7 @@ function Workflow() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto" data-scroll-root key={selTopic ?? selModule ?? ''}>
-              {selectedTopic && <TopicContent topic={selectedTopic} onOpenTopic={openTopic} compact />}
+              {selectedTopic && <TopicView key={selectedTopic.id} meta={selectedTopic} onOpenTopic={openTopic} compact />}
               {selectedModule && <ModuleSummary module={selectedModule} onOpenTopic={openTopic} />}
             </div>
           </aside>

@@ -1,18 +1,12 @@
-import * as Lucide from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
-
-type IconCmp = React.ComponentType<LucideProps>;
-const registry = Lucide as unknown as Record<string, IconCmp>;
-
-/** Aliases for names that are not in lucide (e.g. brand icons were removed in lucide v1). */
-const ALIASES: Record<string, string> = { Github: 'GitBranch', GitHub: 'GitBranch' };
+import { ICONS } from '../data/generated/icons';
 
 /**
- * Render any lucide icon by its PascalCase name (content files store icon names as strings).
- * Uses the namespace import so legacy alias names (Code2, AlertTriangle…) resolve too.
+ * Render a lucide icon by its PascalCase name (content files store icon names as strings).
+ * Only icons that appear in the content are bundled: scripts/icons-writer.mjs scans the
+ * source for `icon: '…'` and writes the map in src/data/generated/icons.ts.
  */
 export function Icon({ name, ...props }: { name?: string } & LucideProps) {
-  const key = name ? (ALIASES[name] ?? name) : 'Circle';
-  const Cmp = (registry[key] as IconCmp | undefined) ?? (registry[`${key}Icon`] as IconCmp | undefined) ?? registry.Circle;
+  const Cmp = (name && ICONS[name]) || ICONS.Circle;
   return <Cmp {...props} />;
 }

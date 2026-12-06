@@ -13,7 +13,7 @@
 import { MarkerType, type Edge, type Node } from '@xyflow/react';
 import { modules, topicsOfGroup } from '../../data/registry';
 import { accent } from '../../lib/colors';
-import type { Module, ModuleGroup, Topic } from '../../types/content';
+import type { Module, ModuleGroup, TopicMeta } from '../../types/content';
 
 export const SIZE = {
   module: { w: 330, h: 80 },
@@ -28,7 +28,7 @@ const SPINE_GAP = 70;
 export type StartNodeData = { kind: 'start' };
 export type ModuleNodeData = { kind: 'module'; module: Module; expanded: boolean };
 export type GroupNodeData = { kind: 'group'; module: Module; group: ModuleGroup; count: number; expanded: boolean };
-export type TopicNodeData = { kind: 'topic'; module: Module; topic: Topic };
+export type TopicNodeData = { kind: 'topic'; module: Module; topic: TopicMeta };
 export type FlowNodeData = StartNodeData | ModuleNodeData | GroupNodeData | TopicNodeData;
 export type FlowNode = Node<FlowNodeData>;
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, Boxes, CheckCircle2, ChevronRight, Circle, Cloud, FileCode2, FlaskConical, FolderTree, GitBranch, Layers, ListChecks, Lock, Rocket, Target, Wrench } from 'lucide-react';
-import { projectById, projects } from '../data/registry';
+import { projectById, projects, useProject } from '../data/registry';
 import { markVisited, projectProgress, toggleProjectStep, useProgress } from '../lib/progress';
 import { Icon } from '../lib/icons';
 import { accent, tint } from '../lib/colors';
@@ -10,16 +10,16 @@ import { DifficultyBadge, TopicChip } from '../components/common/Badges';
 import { CodeBlock } from '../components/code/CodeBlock';
 import { VisualRenderer } from '../components/visuals/VisualRenderer';
 import { NotFound } from './NotFound';
-import type { Project } from '../types/content';
+import type { Project, ProjectMeta } from '../types/content';
 
 export function ProjectsPage() {
   const p = useProgress();
   const backend = projects.filter((x) => x.track === 'backend');
   const ml = projects.filter((x) => x.track === 'ml');
   const rank = { beginner: 1, intermediate: 2, advanced: 3, industry: 4 };
-  const sort = (a: Project, b: Project) => (a.id === 'ml-workshop' ? -1 : b.id === 'ml-workshop' ? 1 : rank[a.level] - rank[b.level]);
+  const sort = (a: ProjectMeta, b: ProjectMeta) => (a.id === 'ml-workshop' ? -1 : b.id === 'ml-workshop' ? 1 : rank[a.level] - rank[b.level]);
 
-  const Card = ({ x }: { x: Project }) => {
+  const Card = ({ x }: { x: ProjectMeta }) => {
     const pr = projectProgress(p, x.id);
     return (
       <Link to={`/projects/${x.id}`} className="group flex flex-col rounded-2xl border border-line bg-panel p-5 transition hover:border-line-strong hover:shadow-card">
@@ -76,15 +76,35 @@ export function ProjectsPage() {
 
 export function ProjectPage() {
   const { projectId } = useParams();
-  const x = projectId ? projectById.get(projectId) : undefined;
+  const meta = projectId ? projectById.get(projectId) : undefined;
+  const state = useProject(meta?.id);
+  useEffect(() => {
+    if (meta) markVisited('project', meta.id);
+  }, [meta]);
+  if (!meta) return <NotFound />;
+  if (state.status === 'ready') return <ProjectDetail key={meta.id} x={state.value} />;
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" aria-busy={state.status === 'loading'}>
+      <h1 className="text-[30px] font-semibold tracking-tight text-fg">{meta.title}</h1>
+      <p className="mt-1 text-[15px] text-muted">{meta.summary}</p>
+      {state.status === 'error' ? (
+        <p className="mt-6 flex items-center gap-2 text-[14px] text-rose-500">
+          <AlertTriangle className="size-4" /> Could not load this project ({state.error}).
+          <button onClick={() => location.reload()} className="underline">Retry</button>
+        </p>
+      ) : (
+        <div className="mt-6 space-y-3" role="status" aria-label="Loading project">
+          {[90, 100, 70, 85].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-panel-3" style={{ width: `${w}%` }} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProjectDetail({ x }: { x: Project }) {
   const p = useProgress();
   const nav = useNavigate();
   const [file, setFile] = useState(0);
-  useEffect(() => {
-    if (x) markVisited('project', x.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [x?.id]);
-  if (!x) return <NotFound />;
   const pr = projectProgress(p, x.id);
   const done = new Set(p.projectSteps[x.id] ?? []);
   const f = x.files[file];

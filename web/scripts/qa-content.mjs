@@ -11,7 +11,17 @@ const err = (m) => errors.push(m);
 const warn = (m) => warns.push(m);
 
 try {
-  const reg = await server.ssrLoadModule('/src/data/registry.ts');
+  // Full content (every field), in the same order the app uses.
+  const { full, buildIndex } = await server.ssrLoadModule('/src/data/buildIndex.ts');
+  const order = buildIndex().index.topics.map((t) => t.id);
+  const all = new Map(Object.values(full.topicFiles).flatMap((m) => m.topics).map((t) => [t.id, t]));
+  const reg = {
+    modules: full.modules,
+    topics: order.map((id) => all.get(id)),
+    projects: Object.values(full.projectFiles).map((m) => m.default),
+  };
+  const rawTopicCount = Object.values(full.topicFiles).reduce((a, m) => a + m.topics.length, 0);
+  if (rawTopicCount !== order.length) err(`index has ${order.length} topics but files define ${rawTopicCount}`);
   const { SPEC_VISUALS } = await server.ssrLoadModule('/src/data/visuals/specs.ts');
   const CUSTOM_VISUAL_IDS = ['pydantic-validation', 'route-matching', 'dependency-injection', 'middleware-onion', 'sync-vs-async', 'ml-three-layers', 'mlops-lifecycle', ...Object.keys(SPEC_VISUALS)];
   const { modules, topics, projects } = reg;

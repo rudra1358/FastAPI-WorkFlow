@@ -9,7 +9,8 @@ import { accent, tint } from '../lib/colors';
 import { Prose } from '../components/common/Prose';
 import { DifficultyBadge, StatusIcon, TimeBadge } from '../components/common/Badges';
 import { VisualRenderer } from '../components/visuals/VisualRenderer';
-import { TopicContent, type TopicTab } from '../components/topic/TopicContent';
+import { type TopicTab } from '../components/topic/TopicContent';
+import { TopicView } from '../components/topic/TopicView';
 import { buildLayout, type FlowNode } from '../components/workflow/layout';
 import { nodeTypes, WorkflowContext } from '../components/workflow/nodes';
 import { NotFound } from './NotFound';
@@ -277,7 +278,7 @@ export function TopicPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <TopicContent key={t.id} topic={t} onOpenTopic={(id) => nav(`/topics/${id}`)} initialTab={(params.get('tab') as TopicTab) ?? 'overview'} />
+      <TopicView key={t.id} meta={t} onOpenTopic={(id) => nav(`/topics/${id}`)} initialTab={(params.get('tab') as TopicTab) ?? 'overview'} />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
         {prev ? (
           <Link to={`/topics/${prev.id}`} className="group flex max-w-[48%] items-center gap-2 rounded-xl border border-line px-4 py-3 hover:border-accent">

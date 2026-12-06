@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Code2, CornerDownLeft, FolderKanban, Layers, Search } from 'lucide-react';
-import { searchAll, type SearchResult } from '../../lib/search';
+import { ensureSearchIndex, searchAll, useSearchReady, type SearchResult } from '../../lib/search';
 import { moduleById } from '../../data/registry';
 import { DifficultyBadge } from '../common/Badges';
 
@@ -12,13 +12,16 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   const [active, setActive] = useState(0);
   const nav = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => searchAll(q), [q]);
+  const fullText = useSearchReady(); // re-run the search when the full-text data arrives
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fullText is a deliberate re-run signal
+  const results = useMemo(() => searchAll(q), [q, fullText]);
 
   useEffect(() => {
-    if (open) {
+    if (open) ensureSearchIndex();
+    else {
+      // Reset on close (not on open) so characters typed right after Ctrl+K are never lost.
       setQ('');
       setActive(0);
-      setTimeout(() => inputRef.current?.focus(), 20);
     }
   }, [open]);
   useEffect(() => setActive(0), [q]);
@@ -40,6 +43,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
           <Search className="size-5 text-faint" />
           <input
             ref={inputRef}
+            autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
