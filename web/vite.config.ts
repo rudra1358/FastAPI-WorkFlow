@@ -42,7 +42,9 @@ function contentIndex(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // "static" mode (npm run build:static): relative asset paths, so the build works from any folder.
+  base: mode === 'static' ? './' : '/',
   plugins: [react(), tailwindcss(), contentIndex()],
   build: {
     // The full-text search index (~300 KB gzip) and the playground editor are large on purpose;
@@ -53,4 +55,4 @@ export default defineConfig({
     // project pages import real, tested source files from ../examples with ?raw
     fs: { allow: ['..'] },
   },
-})
+}))

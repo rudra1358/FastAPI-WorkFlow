@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Download, History, PlayCircle, RotateCcw, Trophy, Upload } from 'lucide-react';
+import { CheckCircle2, ClipboardCopy, ClipboardPaste, Download, History, PlayCircle, RotateCcw, Trophy, Upload } from 'lucide-react';
 import { modules, projects, topicById, topics, topicsOfModule } from '../data/registry';
 import { exportProgress, importProgress, moduleProgress, overallProgress, projectProgress, recommendedTopics, resetProgress, statusOf, useProgress } from '../lib/progress';
 import { Icon } from '../lib/icons';
@@ -19,6 +19,18 @@ export default function ProgressPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasted, setPasted] = useState('');
+
+  // Works where downloads are blocked (e.g. embedded viewers): copy the JSON, paste it on another device.
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(exportProgress());
+      setMsg('Progress copied. On another device, open Progress → Paste progress.');
+    } catch {
+      setMsg('Copying was blocked by the browser. Use Export progress instead.');
+    }
+  };
 
   const download = () => {
     const blob = new Blob([exportProgress()], { type: 'application/json' });
@@ -32,7 +44,7 @@ export default function ProgressPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <h1 className="text-[30px] font-semibold tracking-tight text-fg">Progress tracker</h1>
-      <p className="mt-1 text-[14.5px] text-muted">Saved automatically in this browser (localStorage). Export it to move to another device.</p>
+      <p className="mt-1 text-[14.5px] text-muted">Saved automatically in this browser. To continue on another device, copy or export it here and import it there.</p>
 
       <div className="mt-6 grid gap-3 md:grid-cols-[1.2fr_1fr_1fr]">
         <div className="flex items-center gap-5 rounded-2xl border border-line bg-panel p-5">
@@ -123,6 +135,12 @@ export default function ProgressPage() {
         <button onClick={download} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel px-3.5 py-2 text-[13px] text-fg">
           <Download className="size-4" /> Export progress
         </button>
+        <button onClick={copy} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel px-3.5 py-2 text-[13px] text-fg">
+          <ClipboardCopy className="size-4" /> Copy progress
+        </button>
+        <button onClick={() => setPasteOpen((o) => !o)} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel px-3.5 py-2 text-[13px] text-fg">
+          <ClipboardPaste className="size-4" /> Paste progress
+        </button>
         <button onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel px-3.5 py-2 text-[13px] text-fg">
           <Upload className="size-4" /> Import progress
         </button>
@@ -164,6 +182,26 @@ export default function ProgressPage() {
           </span>
         )}
       </div>
+      {pasteOpen && (
+        <form
+          className="mt-3 max-w-xl space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            try {
+              importProgress(pasted);
+              setMsg('Progress imported.');
+              setPasteOpen(false);
+              setPasted('');
+            } catch (err) {
+              setMsg(`Import failed: ${(err as Error).message}`);
+            }
+          }}
+        >
+          <label htmlFor="paste-progress" className="block text-[13px] text-muted">Paste the text you copied with “Copy progress” on another device:</label>
+          <textarea id="paste-progress" value={pasted} onChange={(e) => setPasted(e.target.value)} rows={4} className="w-full rounded-lg border border-line bg-panel p-2.5 font-mono text-[16px] text-fg outline-none focus:border-accent sm:text-[12.5px]" />
+          <button type="submit" disabled={!pasted.trim()} className="rounded-lg bg-accent px-3.5 py-2 text-[13px] font-medium text-white disabled:opacity-50">Import</button>
+        </form>
+      )}
       {msg && <p className="mt-2 text-[13px] text-muted">{msg}</p>}
     </div>
   );

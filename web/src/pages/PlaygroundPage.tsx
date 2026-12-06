@@ -7,6 +7,7 @@ import { isFastApiApp } from '../components/code/ExampleCard';
 import { useCopy } from '../components/code/CodeBlock';
 import { loadApp, runPython, sendRequest, type AppResponse } from '../lib/pyodide';
 import { useTheme } from '../lib/theme';
+import { session } from '../lib/storage';
 
 interface Incoming {
   code: string;
@@ -41,9 +42,9 @@ export default function PlaygroundPage() {
 
   // code sent from a lesson ("Try API" / "Edit")
   useEffect(() => {
-    const raw = sessionStorage.getItem('fwn.playground.incoming');
+    const raw = session.get('fwn.playground.incoming');
     if (!raw) return;
-    sessionStorage.removeItem('fwn.playground.incoming');
+    session.remove('fwn.playground.incoming');
     const inc = JSON.parse(raw) as Incoming;
     setExampleId('');
     setOriginal({ title: inc.title ?? 'Code from a lesson', code: inc.code });

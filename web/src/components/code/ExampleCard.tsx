@@ -5,10 +5,11 @@ import { CodeBlock, parseLines } from './CodeBlock';
 import { Prose } from '../common/Prose';
 import { runPython, type RunResult } from '../../lib/pyodide';
 import type { CodeExample } from '../../types/content';
+import { session } from '../../lib/storage';
 
 /** Store code for the playground page, then navigate there. */
 export function openInPlayground(nav: ReturnType<typeof useNavigate>, code: string, title?: string) {
-  sessionStorage.setItem('fwn.playground.incoming', JSON.stringify({ code, title }));
+  session.set('fwn.playground.incoming', JSON.stringify({ code, title }));
   nav('/playground');
 }
 

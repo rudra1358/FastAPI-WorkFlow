@@ -45,7 +45,7 @@ function injectScript(src: string): Promise<void> {
     s.src = src;
     s.async = true;
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error(`Could not load ${src}. Are you offline?`));
+    s.onerror = () => reject(new Error(`Could not download the Python runtime (${src}). You may be offline, or this page may be shown inside a viewer that blocks it — open the site directly in your browser to run code.`));
     document.head.appendChild(s);
   });
 }

@@ -55,6 +55,20 @@ npm run qa           # check content: broken prerequisite ids, empty groups, unk
 
 `web/dist` is a static site. Any static host works: Cloudflare Pages, Netlify, GitHub Pages or Vercel. The `public/_redirects` file sends every route to `index.html` so deep links work.
 
+### Deploy to GitHub Pages (works on mobile)
+
+`npm run build:static` builds a version with `#/` URLs and relative asset paths. It works from any sub-folder and on hosts that have no rewrite rules.
+
+The workflow `.github/workflows/pages.yml` builds and publishes it on every push. Turn it on once:
+
+1. Open the repository on GitHub and go to **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Go to **Actions → Deploy site to GitHub Pages → Run workflow**, or push a commit.
+
+The site is then served at `https://<user>.github.io/<repo>/`.
+
+Progress is saved per browser. To move it between devices, use **Progress → Copy progress**, then **Paste progress** on the other device.
+
 ## Run an example project
 
 Each folder in `examples/` is a standalone project with its own `README.md`. A typical run looks like this:

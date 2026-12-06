@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from 'react';
+import { local } from './storage';
 
 type Theme = 'dark' | 'light';
 const KEY = 'fwn.theme';
 const listeners = new Set<() => void>();
 
 function read(): Theme {
-  const saved = localStorage.getItem(KEY);
+  const saved = local.get(KEY);
   if (saved === 'dark' || saved === 'light') return saved;
   return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
@@ -18,7 +19,7 @@ export function applyTheme(t: Theme = current) {
 
 export function setTheme(t: Theme) {
   current = t;
-  localStorage.setItem(KEY, t);
+  local.set(KEY, t);
   applyTheme(t);
   listeners.forEach((l) => l());
 }

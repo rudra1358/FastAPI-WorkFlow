@@ -25,6 +25,7 @@ venv/
 # Env and editor
 .env
 .env.*
+!web/.env.static
 !.env.example
 .DS_Store
 .idea/

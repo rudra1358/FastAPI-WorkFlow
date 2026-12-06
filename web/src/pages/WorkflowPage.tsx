@@ -27,6 +27,7 @@ import { dependentsOf, moduleById, modules, topicById, topics } from '../data/re
 import { moduleProgress, recommendedTopics, useProgress } from '../lib/progress';
 import { searchTopics, useSearchReady } from '../lib/search';
 import type { Difficulty } from '../types/content';
+import { local } from '../lib/storage';
 
 const ONBOARD_KEY = 'fwn.workflow.onboarded';
 
@@ -52,7 +53,7 @@ function Workflow() {
   const [showConnections, setShowConnections] = useState(true);
   const [sidebar, setSidebar] = useState(() => window.innerWidth >= 1024);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [onboard, setOnboard] = useState(() => !localStorage.getItem(ONBOARD_KEY));
+  const [onboard, setOnboard] = useState(() => !local.get(ONBOARD_KEY));
 
   const selTopic = params.get('topic');
   const selModule = params.get('module');
@@ -453,7 +454,7 @@ function Workflow() {
             <button
               className="absolute top-3 right-3 rounded p-1 text-faint hover:text-fg"
               onClick={() => {
-                localStorage.setItem(ONBOARD_KEY, '1');
+                local.set(ONBOARD_KEY, '1');
                 setOnboard(false);
               }}
               aria-label="Close"
@@ -470,7 +471,7 @@ function Workflow() {
             <div className="mt-4 flex flex-wrap gap-2">
               <button
                 onClick={() => {
-                  localStorage.setItem(ONBOARD_KEY, '1');
+                  local.set(ONBOARD_KEY, '1');
                   setOnboard(false);
                   if (nextTopic) openTopic(nextTopic.id);
                 }}
@@ -480,7 +481,7 @@ function Workflow() {
               </button>
               <button
                 onClick={() => {
-                  localStorage.setItem(ONBOARD_KEY, '1');
+                  local.set(ONBOARD_KEY, '1');
                   setOnboard(false);
                 }}
                 className="rounded-lg border border-line px-3.5 py-2 text-[13px] text-fg-soft"

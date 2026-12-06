@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
 import OverviewPage from './pages/OverviewPage';
@@ -37,7 +37,11 @@ function ScrollTop({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-const router = createBrowserRouter([
+// Normal hosting uses clean URLs (/topics/depends) with a rewrite to index.html (public/_redirects).
+// `npm run build:static` sets VITE_ROUTER=hash for hosts that cannot rewrite (#/topics/depends).
+const createRouter = import.meta.env.VITE_ROUTER === 'hash' ? createHashRouter : createBrowserRouter;
+
+const router = createRouter([
   {
     element: (
       <ScrollTop>

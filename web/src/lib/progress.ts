@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { moduleById, projects, topicById, topics, topicsOfModule } from '../data/registry';
 import type { TopicMeta } from '../types/content';
+import { local } from './storage';
 
 type HasPrereqs = Pick<TopicMeta, 'id' | 'prerequisites'>;
 
@@ -25,7 +26,7 @@ const empty: ProgressState = { version: 1, topics: {}, projectSteps: {}, quiz: {
 
 function load(): ProgressState {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = local.get(KEY);
     if (!raw) return empty;
     const parsed = JSON.parse(raw) as ProgressState;
     return { ...empty, ...parsed };
@@ -39,7 +40,7 @@ const listeners = new Set<() => void>();
 
 function commit(next: ProgressState) {
   state = next;
-  localStorage.setItem(KEY, JSON.stringify(next));
+  local.set(KEY, JSON.stringify(next));
   listeners.forEach((l) => l());
 }
 
